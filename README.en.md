@@ -30,6 +30,7 @@
   - **Voice-follow** — on-device speech recognition scrolls to where you are reading; supports Chinese, English, and mixed zh+en.
   - **Cue mode (outline cards)** — for speaking off-script: attach data, examples, quotes, and reminders to each outline point and hop between them with hotkeys.
 - **Mini prompter in the notch** (v1.1) — collapse the notch to a single line that shows the **current sentence**, auto-advancing by speed, with long sentences panning horizontally. A quick glance is enough — far less "reading off a prompter".
+- **AI Script Studio** (v1.2) — six scenario templates: short video, livestream opening, product pitch, course/knowledge, podcast opening, and interview intro. Pick a scenario, fill a few key fields, and a cloud LLM stream-generates a prompter-ready structured script following each craft's playbook (3-second hooks, FAB selling points, STAR stories…). Import TXT / Word / PDF documents as material. The API key and prompts live only on the cloud gateway — nothing sensitive ships in the app; your content is used to generate and never stored.
 
 ### Control & efficiency
 

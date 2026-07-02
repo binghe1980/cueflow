@@ -145,6 +145,8 @@ enum LK: String {
     case stuRequiredHint, stuEstimated, stuDurationOff
     case stuMockBadge, stuQuotaRemaining, stuCatalogMissing
     case stuErrOffline, stuErrQuota, stuErrUpstream, stuErrMaintenance, stuErrGeneric
+    case stuImportFromDoc, stuImportTruncated
+    case stuPrivacyTitle, stuPrivacyMsg, stuPrivacyOK, stuCancel
 }
 
 @MainActor
@@ -556,5 +558,14 @@ extension LocalizationManager {
         .stuErrUpstream: [.zhHans: "生成服务暂时出错，请稍后重试", .en: "Generation service hiccuped — try again shortly"],
         .stuErrMaintenance: [.zhHans: "生成服务维护中，请稍后再试", .en: "Generation service under maintenance — try later"],
         .stuErrGeneric: [.zhHans: "生成中断，请重试", .en: "Generation interrupted — please retry"],
+        .stuImportFromDoc: [.zhHans: "从文档导入…", .en: "Import from Document…"],
+        .stuImportTruncated: [.zhHans: "文档较长，已截取前 %d 字", .en: "Document too long — kept the first %d characters"],
+        .stuPrivacyTitle: [.zhHans: "云端生成说明", .en: "About Cloud Generation"],
+        .stuPrivacyMsg: [
+            .zhHans: "点击生成后，你填写的内容会通过 CueFlow 云端网关发送给大模型服务，仅用于产出这篇脚本；我们不存储你的内容。",
+            .en: "When you generate, the fields you filled in are sent through the CueFlow gateway to the language-model service, solely to produce this script. We do not store your content."
+        ],
+        .stuPrivacyOK: [.zhHans: "知道了，继续生成", .en: "Got it, generate"],
+        .stuCancel: [.zhHans: "取消", .en: "Cancel"],
     ]
 }

@@ -3,6 +3,32 @@
 All notable changes to CueFlow (随读) are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased (v1.2.0) — AI Script Studio
+
+### Added
+
+- **AI Script Studio (模板生成)** — pick one of six scenario templates (short
+  video, livestream opening, product pitch, course/knowledge, podcast opening,
+  interview intro), fill a few key fields, and stream-generate a prompter-ready
+  script. Each template encodes its craft: hooks & retention beats for short
+  video, FAB selling points and ad-law-safe wording for product pitches, STAR
+  stories with follow-up drills for interviews, and more.
+- Generated scripts follow the CueFlow Markdown convention (`##` sections with
+  time budgets, `>` reminders), so one draft works across auto-scroll,
+  voice-follow, and cue mode out of the box.
+- **Import a document as material** — feed TXT / Markdown / Word / PDF content
+  into the generation form via the existing import pipeline.
+- Entry points: menu bar → "Generate from Template…", the scripts submenu, and
+  the ✨ button in the Script Editor sidebar.
+
+### Privacy & security
+
+- The language-model API key and all prompt templates live only on a Cloudflare
+  Workers gateway — nothing sensitive ships in the app. Requests are rate-limited
+  per anonymous device ID and IP with a global daily circuit breaker. Your field
+  content is forwarded to generate the script and never stored; a one-time notice
+  explains this before the first cloud generation.
+
 ## v1.1.0 — 2026-06-27
 
 Experience upgrade: a visual settings center, timing & rehearsal stats, trackpad

@@ -7,6 +7,7 @@
 //  M1 uses the offline mock, M2 swaps in the Cloudflare gateway client.
 //
 
+import AppKit
 import SwiftUI
 
 private enum StudioStep: Int, Comparable {
@@ -47,6 +48,10 @@ struct StudioWizardView: View {
     @State private var isEditingResult = false
     @State private var savedItemID: UUID?
     @State private var gatewayHealthy = true
+    @State private var showPrivacyNotice = false
+    @State private var pendingRegenerate = false
+
+    private static let privacyAckKey = "studioPrivacyAcknowledged"
 
     private var template: ScriptTemplate? {
         selectedTemplateID.flatMap { catalog.template($0) }
@@ -63,6 +68,15 @@ struct StudioWizardView: View {
         }
         .frame(minWidth: 760, minHeight: 540)
         .task { await setupGenerator() }
+        .alert(lm.l(.stuPrivacyTitle), isPresented: $showPrivacyNotice) {
+            Button(lm.l(.stuPrivacyOK)) {
+                UserDefaults.standard.set(true, forKey: Self.privacyAckKey)
+                Task { await generateTapped(regenerate: pendingRegenerate) }
+            }
+            Button(lm.l(.stuCancel), role: .cancel) {}
+        } message: {
+            Text(lm.l(.stuPrivacyMsg))
+        }
     }
 
     /// Prefer the gateway when configured (M2); otherwise stay on the mock.
@@ -76,6 +90,12 @@ struct StudioWizardView: View {
     /// Re-probes a previously unreachable gateway before generating, so a
     /// recovered network doesn't require reopening the window.
     private func generateTapped(regenerate: Bool) async {
+        // One-time notice before the first cloud generation (mock stays local).
+        if generator is StudioClient, !UserDefaults.standard.bool(forKey: Self.privacyAckKey) {
+            pendingRegenerate = regenerate
+            showPrivacyNotice = true
+            return
+        }
         if let client = generator as? StudioClient, !gatewayHealthy {
             gatewayHealthy = await client.checkHealth()
             guard gatewayHealthy else {
@@ -255,6 +275,14 @@ struct StudioWizardView: View {
                 if field.required {
                     Text("*").font(.caption).foregroundStyle(.red)
                 }
+                if field.importAllowed {
+                    Spacer()
+                    Button(lm.l(.stuImportFromDoc)) {
+                        Task { await importIntoField(field) }
+                    }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                }
             }
             switch field.kind {
             case .text:
@@ -291,6 +319,25 @@ struct StudioWizardView: View {
                 .toggleStyle(.switch)
                 .labelsHidden()
             }
+        }
+    }
+
+    /// L1 document import (PRD §7): fill a material field from TXT/MD/DOCX/PDF…
+    /// via the existing ScriptFileIO pipeline, clamped to the field's cap.
+    private func importIntoField(_ field: StudioTemplateField) async {
+        guard let url = await FilePanelCoordinator.presentImportPanel(from: NSApp.keyWindow) else { return }
+        do {
+            let text = try await ScriptFileIO.importText(from: url)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if text.count > field.maxLength {
+                fieldValues[field.id] = String(text.prefix(field.maxLength))
+                validationMessage = lm.l(.stuImportTruncated, field.maxLength)
+            } else {
+                fieldValues[field.id] = text
+                validationMessage = nil
+            }
+        } catch {
+            validationMessage = error.localizedDescription
         }
     }
 
