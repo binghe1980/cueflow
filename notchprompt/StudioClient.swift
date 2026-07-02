@@ -111,7 +111,7 @@ final class StudioClient: StudioGenerating {
         self.baseURL = baseURL
         let config = URLSessionConfiguration.ephemeral   // no cache, no cookies
         config.timeoutIntervalForRequest = 30            // connect + first byte
-        config.timeoutIntervalForResource = 120          // whole stream cap
+        config.timeoutIntervalForResource = 300          // whole stream cap (reasoning models think 30–90s first)
         self.session = URLSession(configuration: config)
     }
 

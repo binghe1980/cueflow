@@ -145,7 +145,7 @@ enum LK: String {
     case stuRequiredHint, stuEstimated, stuDurationOff
     case stuMockBadge, stuQuotaRemaining, stuCatalogMissing
     case stuErrOffline, stuErrQuota, stuErrUpstream, stuErrMaintenance, stuErrGeneric
-    case stuImportFromDoc, stuImportTruncated
+    case stuImportFromDoc, stuImportTruncated, stuThinking
     case stuPrivacyTitle, stuPrivacyMsg, stuPrivacyOK, stuCancel
 }
 
@@ -560,6 +560,7 @@ extension LocalizationManager {
         .stuErrGeneric: [.zhHans: "生成中断，请重试", .en: "Generation interrupted — please retry"],
         .stuImportFromDoc: [.zhHans: "从文档导入…", .en: "Import from Document…"],
         .stuImportTruncated: [.zhHans: "文档较长，已截取前 %d 字", .en: "Document too long — kept the first %d characters"],
+        .stuThinking: [.zhHans: "AI 正在深度思考，长稿可能需要一两分钟…", .en: "Thinking deeply — longer scripts may take a minute or two…"],
         .stuPrivacyTitle: [.zhHans: "云端生成说明", .en: "About Cloud Generation"],
         .stuPrivacyMsg: [
             .zhHans: "点击生成后，你填写的内容会通过 CueFlow 云端网关发送给大模型服务，仅用于产出这篇脚本；我们不存储你的内容。",

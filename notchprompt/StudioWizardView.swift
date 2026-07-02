@@ -362,16 +362,28 @@ struct StudioWizardView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        Text(generatedText.isEmpty ? "…" : generatedText)
-                            .font(.system(size: 13, design: .monospaced))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
-                        Color.clear.frame(height: 1).id("bottom")
+                if generatedText.isEmpty {
+                    // Reasoning models (deepseek-v4-pro) think 30–90s before the
+                    // first visible character — show progress, not a blank page.
+                    VStack(spacing: 10) {
+                        ProgressView()
+                        Text(lm.l(.stuThinking))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    .onChange(of: generatedText) { _, _ in
-                        proxy.scrollTo("bottom", anchor: .bottom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            Text(generatedText)
+                                .font(.system(size: 13, design: .monospaced))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(16)
+                            Color.clear.frame(height: 1).id("bottom")
+                        }
+                        .onChange(of: generatedText) { _, _ in
+                            proxy.scrollTo("bottom", anchor: .bottom)
+                        }
                     }
                 }
             }
