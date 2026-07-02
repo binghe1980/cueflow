@@ -92,7 +92,7 @@ enum StudioDeviceToken {
 final class StudioClient: StudioGenerating {
     /// Production gateway URL — filled in after `wrangler deploy` (M2 联调).
     /// Empty string = not configured → the wizard stays on the offline mock.
-    static let defaultURLString = ""
+    static let defaultURLString = "https://cueflow-gateway.szwkill.workers.dev"
 
     /// Debug/dev override without rebuilding:
     ///   defaults write <bundle-id> studioGatewayURL http://127.0.0.1:8799
