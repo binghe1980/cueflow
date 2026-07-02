@@ -4,7 +4,8 @@
 //  Not part of the app target.
 //
 //  Run (from repo root):
-//    swiftc notchprompt/ScriptTemplates.swift Tools/studiotest/main.swift -o .build-dd/studiotest \
+//    swiftc notchprompt/ScriptTemplates.swift notchprompt/StudioGenerator.swift \
+//      notchprompt/StudioClient.swift Tools/studiotest/main.swift -o .build-dd/studiotest \
 //      && .build-dd/studiotest notchprompt/Templates.json
 //
 
@@ -101,6 +102,21 @@ if let t = catalog.template("interview") {
         check(false, "StudioRequest round-trip")
     }
 }
+
+// MARK: SSE line parsing (gateway wire format)
+
+check(StudioSSE.isDone("data: [DONE]"), "SSE [DONE] detected")
+check(StudioSSE.isDone("data:[DONE]"), "SSE [DONE] without space detected")
+check(!StudioSSE.isDone("data: {}"), "SSE json line is not DONE")
+check(StudioSSE.delta(fromLine: #"data: {"choices":[{"delta":{"content":"你好"}}]}"#) == "你好", "SSE delta extracts CJK content")
+check(StudioSSE.delta(fromLine: #"data:{"choices":[{"delta":{"content":"a\nb"}}]}"#) == "a\nb", "SSE delta preserves newlines")
+check(StudioSSE.delta(fromLine: "data: [DONE]") == nil, "SSE delta nil for [DONE]")
+check(StudioSSE.delta(fromLine: ": keep-alive comment") == nil, "SSE delta nil for comment line")
+check(StudioSSE.delta(fromLine: "event: message") == nil, "SSE delta nil for event line")
+check(StudioSSE.delta(fromLine: "data: ") == nil, "SSE delta nil for empty payload")
+check(StudioSSE.delta(fromLine: "data: not-json") == nil, "SSE delta nil for garbage payload")
+check(StudioSSE.delta(fromLine: #"data: {"choices":[]}"#) == nil, "SSE delta nil when choices empty")
+check(StudioSSE.delta(fromLine: #"data: {"choices":[{"delta":{}}]}"#) == nil, "SSE delta nil when content missing")
 
 print(failures == 0 ? "studiotest: ALL PASS" : "studiotest: \(failures) FAILURE(S)")
 exit(failures == 0 ? 0 : 1)

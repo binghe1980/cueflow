@@ -46,6 +46,7 @@ struct StudioWizardView: View {
     @State private var resultTitle: String = ""
     @State private var isEditingResult = false
     @State private var savedItemID: UUID?
+    @State private var gatewayHealthy = true
 
     private var template: ScriptTemplate? {
         selectedTemplateID.flatMap { catalog.template($0) }
@@ -61,6 +62,28 @@ struct StudioWizardView: View {
             footer
         }
         .frame(minWidth: 760, minHeight: 540)
+        .task { await setupGenerator() }
+    }
+
+    /// Prefer the gateway when configured (M2); otherwise stay on the mock.
+    /// An unreachable gateway disables generation instead of silently mocking.
+    private func setupGenerator() async {
+        guard let client = StudioClient.makeIfConfigured() else { return }
+        generator = client
+        gatewayHealthy = await client.checkHealth()
+    }
+
+    /// Re-probes a previously unreachable gateway before generating, so a
+    /// recovered network doesn't require reopening the window.
+    private func generateTapped(regenerate: Bool) async {
+        if let client = generator as? StudioClient, !gatewayHealthy {
+            gatewayHealthy = await client.checkHealth()
+            guard gatewayHealthy else {
+                validationMessage = lm.l(.stuErrOffline)
+                return
+            }
+        }
+        startGeneration(regenerate: regenerate)
     }
 
     // MARK: Header (step indicator)
@@ -514,20 +537,20 @@ struct StudioWizardView: View {
             EmptyView()
         case .fillFields:
             Button(lm.l(.stuBack)) { step = .pickTemplate }
-            Button(lm.l(.stuGenerate)) { startGeneration(regenerate: false) }
+            Button(lm.l(.stuGenerate)) { Task { await generateTapped(regenerate: false) } }
                 .buttonStyle(.borderedProminent)
                 .disabled(template == nil)
         case .generating:
             if genError != nil {
                 Button(lm.l(.stuBack)) { genError = nil; step = .fillFields }
-                Button(lm.l(.stuRetry)) { startGeneration(regenerate: false) }
+                Button(lm.l(.stuRetry)) { Task { await generateTapped(regenerate: false) } }
                     .buttonStyle(.borderedProminent)
             } else {
                 Button(lm.l(.stuStop)) { stopGeneration() }
             }
         case .preview:
             Button(lm.l(.stuBack)) { step = .fillFields }
-            Button(lm.l(.stuRegenerate)) { startGeneration(regenerate: true) }
+            Button(lm.l(.stuRegenerate)) { Task { await generateTapped(regenerate: true) } }
             Toggle(lm.l(.stuEditResult), isOn: $isEditingResult)
                 .toggleStyle(.button)
             if savedItemID != nil {
