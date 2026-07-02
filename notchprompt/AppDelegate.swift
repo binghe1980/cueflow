@@ -12,6 +12,7 @@ import Sparkle
 
 extension Notification.Name {
     static let cueflowOpenScriptEditor = Notification.Name("CueflowOpenScriptEditor")
+    static let cueflowOpenScriptStudio = Notification.Name("CueflowOpenScriptStudio")
 }
 
 @MainActor
@@ -32,12 +33,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     private var floatingController: FloatingWindowController?
     private var settingsWindowController: SettingsWindowController?
     private var scriptEditorWindowController: ScriptEditorWindowController?
+    private var studioWindowController: StudioWindowController?
     private var voiceFollowWindowController: VoiceFollowWindowController?
     private var statsWindowController: StatsWindowController?
     private var summaryWindowController: SessionSummaryWindowController?
     private var cancellables: Set<AnyCancellable> = []
     private var languageObserver: NSObjectProtocol?
     private var editorObserver: NSObjectProtocol?
+    private var studioObserver: NSObjectProtocol?
     private var statsRecordObserver: NSObjectProtocol?
 
     private var startPauseItem: NSMenuItem?
@@ -94,6 +97,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             MainActor.assumeIsolated { self?.openScriptEditorWindow() }
         }
 
+        studioObserver = NotificationCenter.default.addObserver(
+            forName: .cueflowOpenScriptStudio, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.openScriptStudioWindow() }
+        }
+
         // F6: after a session is recorded, optionally show the summary card.
         statsRecordObserver = NotificationCenter.default.addObserver(
             forName: StatsManager.didRecordSession, object: nil, queue: .main
@@ -116,6 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         cancellables.removeAll()
         if let languageObserver { NotificationCenter.default.removeObserver(languageObserver) }
         if let editorObserver { NotificationCenter.default.removeObserver(editorObserver) }
+        if let studioObserver { NotificationCenter.default.removeObserver(studioObserver) }
         if let statsRecordObserver { NotificationCenter.default.removeObserver(statsRecordObserver) }
     }
 
@@ -448,6 +458,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         openScriptEditor.target = self
         menu.addItem(openScriptEditor)
 
+        let openStudio = NSMenuItem(title: L(.menuScriptStudio), action: #selector(openScriptStudioWindow), keyEquivalent: "")
+        openStudio.target = self
+        menu.addItem(openStudio)
+
         let voiceFollow = NSMenuItem(title: L(.menuVoiceFollowTest), action: #selector(openVoiceFollowTest), keyEquivalent: "")
         voiceFollow.target = self
         menu.addItem(voiceFollow)
@@ -576,6 +590,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         let openEditor = NSMenuItem(title: L(.menuScriptEditor), action: #selector(openScriptEditorWindow), keyEquivalent: "")
         openEditor.target = self
         menu.addItem(openEditor)
+        let openStudio = NSMenuItem(title: L(.menuScriptStudio), action: #selector(openScriptStudioWindow), keyEquivalent: "")
+        openStudio.target = self
+        menu.addItem(openStudio)
     }
 
     @objc private func openMainWindow() {
@@ -602,6 +619,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
                 scriptEditorWindowController = ScriptEditorWindowController()
             }
             scriptEditorWindowController?.show()
+        }
+    }
+
+    @objc private func openScriptStudioWindow() {
+        Task { @MainActor in
+            if studioWindowController == nil {
+                studioWindowController = StudioWindowController()
+            }
+            studioWindowController?.show()
         }
     }
 

@@ -134,6 +134,17 @@ enum LK: String {
 
     // 免提裸键总开关
     case secHandsFree, toggleHandsFree, handsFreeHint
+
+    // F9 AI 脚本工坊
+    case menuScriptStudio, stuWindowTitle
+    case stuStep1Title, stuStep2Title, stuStep3Title, stuStep4Title
+    case stuBack, stuGenerate, stuStop, stuRetry, stuRegenerate
+    case stuEditResult, stuSave, stuSaveAndUse, stuSaved, stuTitleLabel
+    case stuDuration, stuTone, stuGenLanguage
+    case stuToneProfessional, stuToneWarm, stuToneHumorous, stuToneEnergetic
+    case stuRequiredHint, stuEstimated, stuDurationOff
+    case stuMockBadge, stuQuotaRemaining, stuCatalogMissing
+    case stuErrOffline, stuErrQuota, stuErrUpstream, stuErrMaintenance, stuErrGeneric
 }
 
 @MainActor
@@ -509,5 +520,41 @@ extension LocalizationManager {
             .zhHans: "默认关闭。开启后这些裸键会被全局占用以便用翻页笔/单手控制提词——此时在其它 App 里这些键会失效（无法正常打字）。仅在演示/录制时开启。⌥⌘ 组合键始终可用、不受影响。",
             .en: "Off by default. When on, these bare keys are captured globally for clicker / one-hand control — which means they stop working for typing in other apps. Turn on only while presenting/recording. The ⌥⌘ chords always work and are unaffected."
         ],
+
+        // MARK: F9 AI 脚本工坊
+        .menuScriptStudio: [.zhHans: "从模板生成脚本…", .en: "Generate from Template…"],
+        .stuWindowTitle: [.zhHans: "模板生成", .en: "Script Studio"],
+        .stuStep1Title: [.zhHans: "选择场景", .en: "Scenario"],
+        .stuStep2Title: [.zhHans: "填写关键信息", .en: "Details"],
+        .stuStep3Title: [.zhHans: "生成", .en: "Generate"],
+        .stuStep4Title: [.zhHans: "预览", .en: "Preview"],
+        .stuBack: [.zhHans: "上一步", .en: "Back"],
+        .stuGenerate: [.zhHans: "生成脚本", .en: "Generate"],
+        .stuStop: [.zhHans: "停止", .en: "Stop"],
+        .stuRetry: [.zhHans: "重试", .en: "Retry"],
+        .stuRegenerate: [.zhHans: "再来一版", .en: "New Version"],
+        .stuEditResult: [.zhHans: "编辑", .en: "Edit"],
+        .stuSave: [.zhHans: "存入脚本库", .en: "Save to Library"],
+        .stuSaveAndUse: [.zhHans: "存入并立即使用", .en: "Save & Use Now"],
+        .stuSaved: [.zhHans: "已存入脚本库", .en: "Saved"],
+        .stuTitleLabel: [.zhHans: "标题", .en: "Title"],
+        .stuDuration: [.zhHans: "目标时长", .en: "Duration"],
+        .stuTone: [.zhHans: "语气", .en: "Tone"],
+        .stuGenLanguage: [.zhHans: "生成语言", .en: "Output Language"],
+        .stuToneProfessional: [.zhHans: "专业", .en: "Professional"],
+        .stuToneWarm: [.zhHans: "亲切", .en: "Warm"],
+        .stuToneHumorous: [.zhHans: "幽默", .en: "Humorous"],
+        .stuToneEnergetic: [.zhHans: "高能", .en: "Energetic"],
+        .stuRequiredHint: [.zhHans: "请填写必填项：%@", .en: "Required: %@"],
+        .stuEstimated: [.zhHans: "预计口播 %@ · 目标 %@", .en: "Estimated %@ · target %@"],
+        .stuDurationOff: [.zhHans: "与目标时长偏差较大，可「再来一版」或手动删改", .en: "Far from target — regenerate or trim by hand"],
+        .stuMockBadge: [.zhHans: "离线示例模式（云端生成未接入）", .en: "Offline sample mode (cloud not connected)"],
+        .stuQuotaRemaining: [.zhHans: "今日剩余生成次数 %d", .en: "%d generations left today"],
+        .stuCatalogMissing: [.zhHans: "模板加载失败，请重装应用", .en: "Templates failed to load — please reinstall"],
+        .stuErrOffline: [.zhHans: "无法连接网络，请检查网络后重试", .en: "No network connection — check and retry"],
+        .stuErrQuota: [.zhHans: "今日免费生成次数已用完，明天再来", .en: "Daily free quota used up — come back tomorrow"],
+        .stuErrUpstream: [.zhHans: "生成服务暂时出错，请稍后重试", .en: "Generation service hiccuped — try again shortly"],
+        .stuErrMaintenance: [.zhHans: "生成服务维护中，请稍后再试", .en: "Generation service under maintenance — try later"],
+        .stuErrGeneric: [.zhHans: "生成中断，请重试", .en: "Generation interrupted — please retry"],
     ]
 }

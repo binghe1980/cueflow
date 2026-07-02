@@ -1,0 +1,315 @@
+{
+  "catalogVersion": 1,
+  "templates": [
+    {
+      "id": "short-video",
+      "version": 1,
+      "icon": "video.fill",
+      "name": { "zh": "短视频口播", "en": "Short Video" },
+      "tagline": { "zh": "3 秒钩子 + 痛点 + 干货 + 引导关注", "en": "3-second hook, pain point, value, CTA" },
+      "durationPresets": [30, 60, 90, 180],
+      "defaultDuration": 60,
+      "defaultTone": "energetic",
+      "fields": [
+        {
+          "id": "topic", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "主题", "en": "Topic" },
+          "placeholder": { "zh": "这条视频讲什么，例：新手剪辑提效", "en": "What is this video about" }
+        },
+        {
+          "id": "corePoints", "kind": "multiline", "required": true, "maxLength": 2000,
+          "label": { "zh": "核心观点 / 干货点", "en": "Key Points" },
+          "placeholder": { "zh": "一行一条，例：\n用模板代替逐帧剪\n先定结构再填素材", "en": "One per line" }
+        },
+        {
+          "id": "painPoint", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "观众痛点", "en": "Pain Point" },
+          "placeholder": { "zh": "观众正被什么困扰，例：剪一条视频要 3 小时", "en": "What frustrates your audience" }
+        },
+        {
+          "id": "audience", "kind": "text", "required": false, "maxLength": 100,
+          "label": { "zh": "目标观众", "en": "Audience" },
+          "placeholder": { "zh": "例：刚起号的新手博主", "en": "e.g. new creators" }
+        },
+        {
+          "id": "ctaGoal", "kind": "segmented", "required": false, "maxLength": 20,
+          "label": { "zh": "行动号召目标", "en": "CTA Goal" },
+          "options": [
+            { "id": "follow", "label": { "zh": "涨粉", "en": "Follow" } },
+            { "id": "comment", "label": { "zh": "评论互动", "en": "Comment" } },
+            { "id": "convert", "label": { "zh": "引流购买", "en": "Convert" } }
+          ],
+          "defaultOption": "follow"
+        },
+        {
+          "id": "hookStyle", "kind": "segmented", "required": false, "maxLength": 20,
+          "label": { "zh": "钩子偏好", "en": "Hook Style" },
+          "options": [
+            { "id": "auto", "label": { "zh": "自动", "en": "Auto" } },
+            { "id": "question", "label": { "zh": "提问", "en": "Question" } },
+            { "id": "counter", "label": { "zh": "反常识", "en": "Contrarian" } },
+            { "id": "result", "label": { "zh": "结果前置", "en": "Result-first" } },
+            { "id": "identity", "label": { "zh": "身份点名", "en": "Call-out" } },
+            { "id": "number", "label": { "zh": "数字承诺", "en": "Numbered" } }
+          ],
+          "defaultOption": "auto"
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "补充素材", "en": "Materials" },
+          "placeholder": { "zh": "数据、案例、金句等，生成时优先引用（可从文档导入）", "en": "Data, cases, quotes to cite" }
+        }
+      ]
+    },
+    {
+      "id": "live-opening",
+      "version": 1,
+      "icon": "dot.radiowaves.left.and.right",
+      "name": { "zh": "直播开场白", "en": "Livestream Opening" },
+      "tagline": { "zh": "留人三件套 + 互动指令 + 循环欢迎段", "en": "Retention hooks, interaction cues, loop welcome" },
+      "durationPresets": [60, 180, 300],
+      "defaultDuration": 180,
+      "defaultTone": "energetic",
+      "fields": [
+        {
+          "id": "hostName", "kind": "text", "required": true, "maxLength": 100,
+          "label": { "zh": "主播昵称 / 人设", "en": "Host Name / Persona" },
+          "placeholder": { "zh": "例：老王，做了 8 年跨境电商", "en": "e.g. Sarah, 8 years in e-commerce" }
+        },
+        {
+          "id": "topic", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "直播主题", "en": "Stream Topic" },
+          "placeholder": { "zh": "今天这场播什么", "en": "What is this stream about" }
+        },
+        {
+          "id": "benefits", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "福利安排", "en": "Giveaways" },
+          "placeholder": { "zh": "奖品与时间点，例：8 点整抽 3 台按摩仪", "en": "Prizes and timing" }
+        },
+        {
+          "id": "mainPush", "kind": "text", "required": false, "maxLength": 200,
+          "label": { "zh": "主推内容", "en": "Main Feature" },
+          "placeholder": { "zh": "今晚主推的商品或环节", "en": "Tonight's main product or segment" }
+        },
+        {
+          "id": "interactGoal", "kind": "segmented", "required": false, "maxLength": 20,
+          "label": { "zh": "互动目标", "en": "Interaction Goal" },
+          "options": [
+            { "id": "follow", "label": { "zh": "关注", "en": "Follow" } },
+            { "id": "badge", "label": { "zh": "灯牌", "en": "Badge" } },
+            { "id": "stay", "label": { "zh": "停留", "en": "Stay" } },
+            { "id": "convert", "label": { "zh": "转化", "en": "Convert" } }
+          ],
+          "defaultOption": "stay"
+        },
+        {
+          "id": "audience", "kind": "text", "required": false, "maxLength": 100,
+          "label": { "zh": "目标观众", "en": "Audience" },
+          "placeholder": { "zh": "例：宝妈、职场新人", "en": "Who watches" }
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "补充素材", "en": "Materials" },
+          "placeholder": { "zh": "选品卖点、优惠机制等（可从文档导入）", "en": "Product points, offers" }
+        }
+      ]
+    },
+    {
+      "id": "product-intro",
+      "version": 1,
+      "icon": "shippingbox.fill",
+      "name": { "zh": "产品介绍", "en": "Product Pitch" },
+      "tagline": { "zh": "FAB 卖点 + 信任状 + 价格锚点 + 合规", "en": "FAB benefits, trust, price anchor" },
+      "durationPresets": [60, 120, 180],
+      "defaultDuration": 120,
+      "defaultTone": "warm",
+      "fields": [
+        {
+          "id": "productName", "kind": "text", "required": true, "maxLength": 100,
+          "label": { "zh": "产品名", "en": "Product Name" },
+          "placeholder": { "zh": "例：小白折叠站立办公桌", "en": "e.g. FlexDesk standing desk" }
+        },
+        {
+          "id": "positioning", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "一句话定位", "en": "One-line Positioning" },
+          "placeholder": { "zh": "给谁、解决什么，例：给租房党的免安装升降桌", "en": "For whom, solving what" }
+        },
+        {
+          "id": "sellingPoints", "kind": "multiline", "required": true, "maxLength": 2000,
+          "label": { "zh": "核心卖点（建议 ≤3 条）", "en": "Selling Points (≤3)" },
+          "placeholder": { "zh": "一行一条，最能打的放第一", "en": "One per line, strongest first" }
+        },
+        {
+          "id": "trustEvidence", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "信任证据", "en": "Trust Evidence" },
+          "placeholder": { "zh": "数据 / 用户评价 / 资质，例：复购率 40%", "en": "Data, reviews, certifications" }
+        },
+        {
+          "id": "priceOffer", "kind": "text", "required": false, "maxLength": 200,
+          "label": { "zh": "价格与优惠", "en": "Price & Offer" },
+          "placeholder": { "zh": "例：原价 899，今晚直播间 599 送桌垫", "en": "e.g. $89, tonight $59 with mat" }
+        },
+        {
+          "id": "audience", "kind": "text", "required": false, "maxLength": 100,
+          "label": { "zh": "目标人群", "en": "Target Audience" },
+          "placeholder": { "zh": "例：居家办公人群", "en": "e.g. remote workers" }
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "补充素材", "en": "Materials" },
+          "placeholder": { "zh": "详情页文案、检测报告要点等（可从文档导入）", "en": "Spec sheets, reports" }
+        }
+      ]
+    },
+    {
+      "id": "course",
+      "version": 1,
+      "icon": "graduationcap.fill",
+      "name": { "zh": "课程 / 知识分享", "en": "Course / Knowledge" },
+      "tagline": { "zh": "认知钩子 + 金字塔要点 + 例证 + 行动作业", "en": "Hook, pyramid points, examples, homework" },
+      "durationPresets": [180, 300, 600, 900],
+      "defaultDuration": 300,
+      "defaultTone": "professional",
+      "fields": [
+        {
+          "id": "topic", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "课程主题", "en": "Topic" },
+          "placeholder": { "zh": "本节讲什么，例：如何开好一场周会", "en": "What this lesson covers" }
+        },
+        {
+          "id": "keyPoints", "kind": "multiline", "required": true, "maxLength": 2000,
+          "label": { "zh": "本节要点（2–4 条）", "en": "Key Points (2–4)" },
+          "placeholder": { "zh": "一行一条，每条一个观点", "en": "One point per line" }
+        },
+        {
+          "id": "learnerLevel", "kind": "segmented", "required": false, "maxLength": 20,
+          "label": { "zh": "学员水平", "en": "Learner Level" },
+          "options": [
+            { "id": "beginner", "label": { "zh": "零基础", "en": "Beginner" } },
+            { "id": "intermediate", "label": { "zh": "有基础", "en": "Intermediate" } },
+            { "id": "advanced", "label": { "zh": "进阶", "en": "Advanced" } }
+          ],
+          "defaultOption": "beginner"
+        },
+        {
+          "id": "audience", "kind": "text", "required": false, "maxLength": 100,
+          "label": { "zh": "学员画像", "en": "Audience" },
+          "placeholder": { "zh": "例：一线管理者", "en": "e.g. first-time managers" }
+        },
+        {
+          "id": "actionHomework", "kind": "text", "required": false, "maxLength": 300,
+          "label": { "zh": "行动作业", "en": "Action Homework" },
+          "placeholder": { "zh": "听完让学员做什么，例：本周挑一个会议试用", "en": "What learners should try" }
+        },
+        {
+          "id": "nextPreview", "kind": "text", "required": false, "maxLength": 200,
+          "label": { "zh": "下集预告", "en": "Next Episode" },
+          "placeholder": { "zh": "下一节讲什么（选填）", "en": "What comes next (optional)" }
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "案例素材", "en": "Case Materials" },
+          "placeholder": { "zh": "案例、数据、类比素材（可从文档导入）", "en": "Cases, data, analogies" }
+        }
+      ]
+    },
+    {
+      "id": "podcast-opening",
+      "version": 1,
+      "icon": "mic.fill",
+      "name": { "zh": "播客开场", "en": "Podcast Opening" },
+      "tagline": { "zh": "冷开场 + 故事化嘉宾介绍 + 悬念看点", "en": "Cold open, guest story, teaser questions" },
+      "durationPresets": [30, 60, 120],
+      "defaultDuration": 60,
+      "defaultTone": "warm",
+      "fields": [
+        {
+          "id": "showName", "kind": "text", "required": true, "maxLength": 100,
+          "label": { "zh": "节目名", "en": "Show Name" },
+          "placeholder": { "zh": "例：《半拿铁》", "en": "e.g. The Slow Brew" }
+        },
+        {
+          "id": "hostName", "kind": "text", "required": true, "maxLength": 100,
+          "label": { "zh": "主持人昵称", "en": "Host Name" },
+          "placeholder": { "zh": "例：老刘", "en": "e.g. Alex" }
+        },
+        {
+          "id": "format", "kind": "segmented", "required": false, "maxLength": 20,
+          "label": { "zh": "节目形式", "en": "Format" },
+          "options": [
+            { "id": "solo", "label": { "zh": "单人漫谈", "en": "Solo" } },
+            { "id": "interview", "label": { "zh": "嘉宾访谈", "en": "Interview" } }
+          ],
+          "defaultOption": "interview"
+        },
+        {
+          "id": "guestIntro", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "嘉宾姓名与亮点（访谈时填）", "en": "Guest & Highlights (for interviews)" },
+          "placeholder": { "zh": "例：李雷，把公司从 3 人做到 300 人后选择关掉它", "en": "Name + one striking fact" }
+        },
+        {
+          "id": "topic", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "本期话题", "en": "Episode Topic" },
+          "placeholder": { "zh": "这期聊什么、为什么此刻聊", "en": "What and why now" }
+        },
+        {
+          "id": "highlights", "kind": "multiline", "required": true, "maxLength": 1000,
+          "label": { "zh": "本期看点（2–3 条）", "en": "Teasers (2–3)" },
+          "placeholder": { "zh": "一行一条，会被改写成悬念问题", "en": "One per line, rewritten as teaser questions" }
+        },
+        {
+          "id": "coldOpen", "kind": "toggle", "required": false, "maxLength": 5,
+          "label": { "zh": "冷开场（金句前置）", "en": "Cold Open" },
+          "defaultOption": "on"
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "补充素材", "en": "Materials" },
+          "placeholder": { "zh": "本期访谈提纲、金句片段等（可从文档导入）", "en": "Outline, quotable moments" }
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "version": 1,
+      "icon": "person.crop.rectangle.fill",
+      "name": { "zh": "面试 / 自我介绍", "en": "Interview Intro" },
+      "tagline": { "zh": "一句话定位 + STAR 经历 + 岗位匹配", "en": "One-line tag, STAR stories, job fit" },
+      "durationPresets": [60, 120, 180],
+      "defaultDuration": 120,
+      "defaultTone": "professional",
+      "fields": [
+        {
+          "id": "targetRole", "kind": "text", "required": true, "maxLength": 200,
+          "label": { "zh": "目标岗位与公司", "en": "Target Role & Company" },
+          "placeholder": { "zh": "例：字节跳动 · 高级产品经理", "en": "e.g. Senior PM at Acme" }
+        },
+        {
+          "id": "experiences", "kind": "multiline", "required": true, "maxLength": 2000,
+          "label": { "zh": "核心经历（2–3 段）", "en": "Key Experiences (2–3)" },
+          "placeholder": { "zh": "一行一段：做了什么、怎么做、结果如何", "en": "One per line: situation, action, result" }
+        },
+        {
+          "id": "achievements", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "量化成果", "en": "Quantified Results" },
+          "placeholder": { "zh": "例：3 个月把留存从 20% 做到 35%", "en": "e.g. grew retention 20%→35% in 3 months" }
+        },
+        {
+          "id": "jobRequirements", "kind": "text", "required": false, "maxLength": 300,
+          "label": { "zh": "岗位要求关键词", "en": "Job Requirement Keywords" },
+          "placeholder": { "zh": "JD 里最看重的 2–3 项，用于匹配段", "en": "Top 2–3 requirements from the JD" }
+        },
+        {
+          "id": "motivation", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "求职动机", "en": "Motivation" },
+          "placeholder": { "zh": "为什么是这家公司 / 这个岗位", "en": "Why this company / role" }
+        },
+        {
+          "id": "material", "kind": "multiline", "required": false, "maxLength": 6000, "allowsImport": true,
+          "label": { "zh": "补充素材", "en": "Materials" },
+          "placeholder": { "zh": "简历要点、项目细节等（可从文档导入）", "en": "Resume points, project details" }
+        }
+      ]
+    }
+  ]
+}

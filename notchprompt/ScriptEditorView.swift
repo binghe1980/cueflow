@@ -101,6 +101,12 @@ struct ScriptEditorView: View {
                 Button { deleteSelected() } label: { Image(systemName: "minus") }
                     .disabled(!isRecordSelected)
                     .help(lm.l(.libDelete))
+                Button {
+                    NotificationCenter.default.post(name: .cueflowOpenScriptStudio, object: nil)
+                } label: {
+                    Image(systemName: "sparkles")
+                }
+                .help(lm.l(.stuWindowTitle))
                 Spacer()
                 Button(lm.l(.edImport)) { Task { await importScriptAsync() } }
             }
