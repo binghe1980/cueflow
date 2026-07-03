@@ -20,6 +20,21 @@ private struct StudioDraft: Codable {
     var fields: [String: String]
     var durationSec: Int
     var tone: String
+    var effort: String?
+}
+
+/// Cross-window launch requests into the studio (e.g. "AI polish this script"
+/// from the editor). The wizard observes and consumes `rewrite`.
+@MainActor
+final class StudioLaunch: ObservableObject {
+    static let shared = StudioLaunch()
+
+    struct RewritePayload: Equatable {
+        var title: String
+        var content: String
+    }
+
+    @Published var rewrite: RewritePayload?
 }
 
 struct StudioWizardView: View {
@@ -27,6 +42,7 @@ struct StudioWizardView: View {
 
     @ObservedObject private var lm = LocalizationManager.shared
     @ObservedObject private var model = PrompterModel.shared
+    @ObservedObject private var launch = StudioLaunch.shared
 
     @State private var generator: any StudioGenerating = MockStudioGenerator()
     @State private var catalog = TemplateCatalog.loadFromBundle()
@@ -36,6 +52,8 @@ struct StudioWizardView: View {
     @State private var fieldValues: [String: String] = [:]
     @State private var durationSec: Int = 60
     @State private var tone: StudioTone = .energetic
+    @State private var effort: String = "deep"
+    @State private var lastTargetDuration: Int = 60
     @State private var genLocale: String = LocalizationManager.shared.language == .en ? "en" : "zh"
     @State private var validationMessage: String?
 
@@ -67,7 +85,13 @@ struct StudioWizardView: View {
             footer
         }
         .frame(minWidth: 760, minHeight: 540)
-        .task { await setupGenerator() }
+        .task {
+            consumeLaunchRequest()
+            await setupGenerator()
+        }
+        .onChange(of: launch.rewrite) { _, payload in
+            if payload != nil { consumeLaunchRequest() }
+        }
         .alert(lm.l(.stuPrivacyTitle), isPresented: $showPrivacyNotice) {
             Button(lm.l(.stuPrivacyOK)) {
                 UserDefaults.standard.set(true, forKey: Self.privacyAckKey)
@@ -77,6 +101,25 @@ struct StudioWizardView: View {
         } message: {
             Text(lm.l(.stuPrivacyMsg))
         }
+    }
+
+    /// "AI polish" from the editor: jump straight to step 2 of the hidden
+    /// rewrite template with the original script preloaded.
+    private func consumeLaunchRequest() {
+        guard let payload = launch.rewrite else { return }
+        launch.rewrite = nil
+        guard let t = catalog.template("rewrite") else { return }
+        selectedTemplateID = t.id
+        loadDraftOrDefaults(for: t)
+        let cap = t.field("original")?.maxLength ?? 8000
+        fieldValues["original"] = String(payload.content.prefix(cap))
+        generatedText = ""
+        genError = nil
+        savedItemID = nil
+        isEditingResult = false
+        let title = payload.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        resultTitle = title.isEmpty ? "" : "\(title) · \(lm.l(.stuRewriteSuffix))"
+        step = .fillFields
     }
 
     /// Prefer the gateway when configured (M2); otherwise stay on the mock.
@@ -111,15 +154,22 @@ struct StudioWizardView: View {
     private var header: some View {
         HStack(spacing: 10) {
             ForEach([StudioStep.pickTemplate, .fillFields, .generating, .preview], id: \.rawValue) { s in
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(s == step ? Color.accentColor : Color.secondary.opacity(s < step ? 0.6 : 0.25))
-                        .frame(width: 7, height: 7)
-                    Text(stepTitle(s))
-                        .font(.caption)
-                        .fontWeight(s == step ? .semibold : .regular)
-                        .foregroundStyle(s == step ? .primary : .secondary)
+                Button {
+                    goBack(to: s)
+                } label: {
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(s == step ? Color.accentColor : Color.secondary.opacity(s < step ? 0.6 : 0.25))
+                            .frame(width: 7, height: 7)
+                        Text(stepTitle(s))
+                            .font(.caption)
+                            .fontWeight(s == step ? .semibold : .regular)
+                            .foregroundStyle(s == step ? .primary : .secondary)
+                    }
                 }
+                .buttonStyle(.plain)
+                .disabled(!canGoBack(to: s))
+                .help(canGoBack(to: s) ? lm.l(.stuBack) : "")
                 if s != .preview {
                     Rectangle().fill(Color.secondary.opacity(0.2)).frame(width: 24, height: 1)
                 }
@@ -128,6 +178,19 @@ struct StudioWizardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    /// Earlier steps in the indicator double as back-navigation (a frequent
+    /// ask: "how do I get back to the templates from the result page?").
+    private func canGoBack(to s: StudioStep) -> Bool {
+        guard !isStreaming else { return false }
+        return s < step && s != .generating
+    }
+
+    private func goBack(to s: StudioStep) {
+        guard canGoBack(to: s) else { return }
+        genError = nil
+        step = s
     }
 
     private func stepTitle(_ s: StudioStep) -> String {
@@ -161,7 +224,7 @@ struct StudioWizardView: View {
                     .padding(40)
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
-                ForEach(catalog.templates) { t in
+                ForEach(catalog.templates.filter { !$0.isHidden }) { t in
                     templateCard(t)
                 }
             }
@@ -222,16 +285,18 @@ struct StudioWizardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 if let t = template {
-                    // Duration / tone / output language (common controls).
+                    // Duration / tone / output language / effort (common controls).
                     HStack(spacing: 18) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(lm.l(.stuDuration)).font(.caption).foregroundStyle(.secondary)
-                            Picker("", selection: $durationSec) {
-                                ForEach(t.durationPresets, id: \.self) { Text(durationLabel($0)).tag($0) }
+                        if !t.durationPresets.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(lm.l(.stuDuration)).font(.caption).foregroundStyle(.secondary)
+                                Picker("", selection: $durationSec) {
+                                    ForEach(t.durationPresets, id: \.self) { Text(durationLabel($0)).tag($0) }
+                                }
+                                .pickerStyle(.segmented)
+                                .labelsHidden()
+                                .fixedSize()
                             }
-                            .pickerStyle(.segmented)
-                            .labelsHidden()
-                            .fixedSize()
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(lm.l(.stuTone)).font(.caption).foregroundStyle(.secondary)
@@ -247,6 +312,16 @@ struct StudioWizardView: View {
                             Picker("", selection: $genLocale) {
                                 Text("中文").tag("zh")
                                 Text("English").tag("en")
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(lm.l(.stuEffort)).font(.caption).foregroundStyle(.secondary)
+                            Picker("", selection: $effort) {
+                                Text(lm.l(.stuEffortDeep)).tag("deep")
+                                Text(lm.l(.stuEffortFast)).tag("fast")
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -293,7 +368,13 @@ struct StudioWizardView: View {
                     TextEditor(text: fieldBinding(field))
                         .font(.system(size: 12))
                         .frame(height: field.importAllowed ? 96 : 64)
-                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.secondary.opacity(0.25)))
+                        // allowsHitTesting(false): a bare shape overlay swallows
+                        // clicks and the editor can never gain focus by mouse.
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 5)
+                                .strokeBorder(Color.secondary.opacity(0.25))
+                                .allowsHitTesting(false)
+                        )
                     if (fieldValues[field.id] ?? "").isEmpty, let ph = field.placeholder?.text(for: lang) {
                         Text(ph)
                             .font(.system(size: 12))
@@ -367,7 +448,7 @@ struct StudioWizardView: View {
                     // first visible character — show progress, not a blank page.
                     VStack(spacing: 10) {
                         ProgressView()
-                        Text(lm.l(.stuThinking))
+                        Text(effort == "deep" ? lm.l(.stuThinking) : lm.l(.stuStep3Title) + "…")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -402,14 +483,17 @@ struct StudioWizardView: View {
         validationMessage = nil
         saveDraft(for: t)
 
+        let target = effectiveDuration(for: t)
+        lastTargetDuration = target
         let request = StudioRequest(
             templateId: t.id,
             templateVersion: t.version,
             locale: genLocale,
-            targetDurationSec: durationSec,
+            targetDurationSec: target,
             tone: tone,
             fields: StudioRequest.sanitizedFields(fieldValues, template: t),
-            regenerate: regenerate
+            regenerate: regenerate,
+            effort: effort
         )
 
         step = .generating
@@ -437,6 +521,15 @@ struct StudioWizardView: View {
                 genError = .interrupted
             }
         }
+    }
+
+    /// Rewrite has no duration presets — target follows the original's length.
+    private func effectiveDuration(for t: ScriptTemplate) -> Int {
+        guard t.durationPresets.isEmpty else { return durationSec }
+        let original = fieldValues["original"] ?? ""
+        let units = PrompterModel.readingUnitCount(in: CueParser.parse(original).spokenOnly)
+        let perMinute = genLocale == "en" ? 160.0 : 240.0
+        return min(1800, max(30, Int(Double(units) / perMinute * 60.0)))
     }
 
     private func stopGeneration() {
@@ -526,7 +619,7 @@ struct StudioWizardView: View {
 
     private var estimateBadge: some View {
         let est = estimatedSeconds
-        let target = durationSec
+        let target = lastTargetDuration
         let off = target > 0 && abs(est - target) > Int(Double(target) * 0.2)
         return VStack(alignment: .trailing, spacing: 2) {
             Text(lm.l(.stuEstimated, durationLabel(est), durationLabel(target)))
@@ -570,12 +663,10 @@ struct StudioWizardView: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
+            // Note: quotaRemaining stays plumbed through the client but is not
+            // shown — usage limits become a Free/Pro tier concern later.
             if generator is MockStudioGenerator {
                 Label(lm.l(.stuMockBadge), systemImage: "wifi.slash")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            } else if let quota = generator.quotaRemaining {
-                Text(lm.l(.stuQuotaRemaining, quota))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -608,6 +699,7 @@ struct StudioWizardView: View {
                 Button(lm.l(.stuStop)) { stopGeneration() }
             }
         case .preview:
+            Button(lm.l(.stuNewRun)) { resetForNewRun() }
             Button(lm.l(.stuBack)) { step = .fillFields }
             Button(lm.l(.stuRegenerate)) { Task { await generateTapped(regenerate: true) } }
             Toggle(lm.l(.stuEditResult), isOn: $isEditingResult)
@@ -624,6 +716,17 @@ struct StudioWizardView: View {
         }
     }
 
+    /// Back to a clean template picker for the next script (state fully reset).
+    private func resetForNewRun() {
+        step = .pickTemplate
+        generatedText = ""
+        genError = nil
+        resultTitle = ""
+        savedItemID = nil
+        isEditingResult = false
+        validationMessage = nil
+    }
+
     // MARK: Drafts
 
     private func draftKey(_ t: ScriptTemplate) -> String { "studioDraft.\(t.id)" }
@@ -631,6 +734,7 @@ struct StudioWizardView: View {
     private func loadDraftOrDefaults(for t: ScriptTemplate) {
         durationSec = t.defaultDuration
         tone = t.defaultTone
+        effort = "deep"
         var values: [String: String] = [:]
         for field in t.fields {
             if let def = field.defaultOption { values[field.id] = def }
@@ -640,13 +744,16 @@ struct StudioWizardView: View {
             values.merge(draft.fields) { _, saved in saved }
             if t.durationPresets.contains(draft.durationSec) { durationSec = draft.durationSec }
             if let savedTone = StudioTone(rawValue: draft.tone) { tone = savedTone }
+            if let savedEffort = draft.effort, savedEffort == "fast" || savedEffort == "deep" {
+                effort = savedEffort
+            }
         }
         fieldValues = values
         validationMessage = nil
     }
 
     private func saveDraft(for t: ScriptTemplate) {
-        let draft = StudioDraft(fields: fieldValues, durationSec: durationSec, tone: tone.rawValue)
+        let draft = StudioDraft(fields: fieldValues, durationSec: durationSec, tone: tone.rawValue, effort: effort)
         if let data = try? JSONEncoder().encode(draft) {
             UserDefaults.standard.set(data, forKey: draftKey(t))
         }

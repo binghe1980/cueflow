@@ -11,7 +11,6 @@
 //
 
 import Foundation
-import Security
 
 // MARK: - SSE line parsing (pure, unit-tested in studiotest)
 
@@ -45,44 +44,21 @@ enum StudioSSE {
 // MARK: - Device token (anonymous rate-limit identity, PRD §3)
 
 enum StudioDeviceToken {
-    private static let service = "com.cueflow.studio"
-    private static let account = "device-token"
     private static let defaultsKey = "studioDeviceToken"
 
-    /// Stable anonymous UUID. Keychain first (survives reinstalls); falls back
-    /// to UserDefaults when Keychain is unavailable (e.g. some debug builds) —
-    /// that only weakens rate limiting, never functionality.
+    /// Stable anonymous UUID for rate limiting. Deliberately NOT in the
+    /// Keychain: it isn't a secret, and Keychain items bind to the creating
+    /// binary's code signature — dev (ad-hoc) builds re-sign on every rebuild,
+    /// so reads trigger a system "wants to access keychain" prompt each time.
+    /// UserDefaults is prompt-free everywhere; losing the ID on reinstall only
+    /// resets an anti-abuse counter, nothing user-visible.
     static func get() -> String {
-        if let existing = keychainLoad() ?? UserDefaults.standard.string(forKey: defaultsKey) {
+        if let existing = UserDefaults.standard.string(forKey: defaultsKey) {
             return existing
         }
         let token = UUID().uuidString
-        if !keychainSave(token) {
-            UserDefaults.standard.set(token, forKey: defaultsKey)
-        }
+        UserDefaults.standard.set(token, forKey: defaultsKey)
         return token
-    }
-
-    private static func baseQuery() -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccount as String: account]
-    }
-
-    private static func keychainLoad() -> String? {
-        var query = baseQuery()
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    private static func keychainSave(_ token: String) -> Bool {
-        var query = baseQuery()
-        query[kSecValueData as String] = Data(token.utf8)
-        return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }
 }
 

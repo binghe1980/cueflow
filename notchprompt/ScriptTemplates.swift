@@ -73,10 +73,15 @@ struct ScriptTemplate: Codable, Identifiable, Equatable {
     var icon: String
     var name: StudioLocalizedText
     var tagline: StudioLocalizedText
-    var durationPresets: [Int]      // seconds
+    var durationPresets: [Int]      // seconds; empty = duration follows content (rewrite)
     var defaultDuration: Int        // seconds
     var defaultTone: StudioTone
     var fields: [StudioTemplateField]
+    /// Hidden templates (rewrite) are reachable via dedicated entry points only,
+    /// not the picker grid.
+    var hidden: Bool?
+
+    var isHidden: Bool { hidden == true }
 
     func field(_ id: String) -> StudioTemplateField? {
         fields.first { $0.id == id }
@@ -127,6 +132,8 @@ struct StudioRequest: Codable, Equatable {
     var tone: StudioTone
     var fields: [String: String]    // fieldId -> user-entered value
     var regenerate: Bool
+    /// "deep" = bounded reasoning (slower, deeper); "fast" = reasoning off.
+    var effort: String = "deep"
 
     /// Field values trimmed and clamped to each field's maxLength; empty
     /// values dropped. Single choke point so UI, mock, and client agree.

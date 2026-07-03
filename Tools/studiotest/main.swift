@@ -34,14 +34,16 @@ guard let catalog = try? TemplateCatalog.load(from: URL(fileURLWithPath: jsonPat
     exit(1)
 }
 
-let expectedIDs = ["short-video", "live-opening", "product-intro", "course", "podcast-opening", "interview"]
-check(catalog.templates.count == 6, "catalog has 6 templates (got \(catalog.templates.count))")
+let expectedIDs = ["short-video", "live-opening", "product-intro", "course", "podcast-opening", "interview", "rewrite"]
+check(catalog.templates.count == 7, "catalog has 7 templates (got \(catalog.templates.count))")
 check(catalog.templates.map(\.id) == expectedIDs, "template ids & order match PRD")
+check(catalog.templates.filter { !$0.isHidden }.count == 6, "picker shows exactly 6 (rewrite hidden)")
 
 for t in catalog.templates {
     check(!t.fields.isEmpty, "\(t.id): has fields")
     check(t.fields.contains { $0.required }, "\(t.id): has at least one required field")
-    check(t.durationPresets.contains(t.defaultDuration), "\(t.id): defaultDuration ∈ presets")
+    check(t.durationPresets.isEmpty || t.durationPresets.contains(t.defaultDuration),
+          "\(t.id): defaultDuration ∈ presets (or content-length mode)")
     check(t.fields.allSatisfy { $0.maxLength > 0 }, "\(t.id): all maxLength > 0")
     check(t.fields.contains { $0.importAllowed }, "\(t.id): has an import-capable material field")
     check(Set(t.fields.map(\.id)).count == t.fields.count, "\(t.id): field ids unique")
@@ -91,13 +93,15 @@ if let t = catalog.template("interview") {
     let req = StudioRequest(
         templateId: t.id, templateVersion: t.version, locale: "zh",
         targetDurationSec: 120, tone: .professional,
-        fields: ["targetRole": "PM", "experiences": "a\nb"], regenerate: false
+        fields: ["targetRole": "PM", "experiences": "a\nb"], regenerate: false,
+        effort: "fast"
     )
     if let data = try? JSONEncoder().encode(req),
        let back = try? JSONDecoder().decode(StudioRequest.self, from: data) {
         check(back == req, "StudioRequest encodes/decodes round-trip")
         let json = String(data: data, encoding: .utf8) ?? ""
         check(json.contains("\"templateId\":\"interview\""), "wire JSON uses templateId key")
+        check(json.contains("\"effort\":\"fast\""), "wire JSON carries effort")
     } else {
         check(false, "StudioRequest round-trip")
     }

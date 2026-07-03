@@ -147,6 +147,8 @@ enum LK: String {
     case stuErrOffline, stuErrQuota, stuErrUpstream, stuErrMaintenance, stuErrGeneric
     case stuImportFromDoc, stuImportTruncated, stuThinking
     case stuPrivacyTitle, stuPrivacyMsg, stuPrivacyOK, stuCancel
+    case stuNewRun, stuEffort, stuEffortDeep, stuEffortFast
+    case stuRewrite, stuRewriteSuffix
 }
 
 @MainActor
@@ -568,5 +570,11 @@ extension LocalizationManager {
         ],
         .stuPrivacyOK: [.zhHans: "知道了，继续生成", .en: "Got it, generate"],
         .stuCancel: [.zhHans: "取消", .en: "Cancel"],
+        .stuNewRun: [.zhHans: "再写一篇", .en: "New Script"],
+        .stuEffort: [.zhHans: "生成方式", .en: "Mode"],
+        .stuEffortDeep: [.zhHans: "深度思考", .en: "Deep"],
+        .stuEffortFast: [.zhHans: "快速出稿", .en: "Fast"],
+        .stuRewrite: [.zhHans: "AI 润色", .en: "AI Polish"],
+        .stuRewriteSuffix: [.zhHans: "润色", .en: "Polished"],
     ]
 }

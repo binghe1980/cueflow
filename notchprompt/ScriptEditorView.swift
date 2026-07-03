@@ -92,6 +92,12 @@ struct ScriptEditorView: View {
                 Menu {
                     Button(lm.l(.libNewBlank)) { addNew() }
                     Button(lm.l(.libNewCue)) { addNewCue() }
+                    Divider()
+                    Button {
+                        NotificationCenter.default.post(name: .cueflowOpenScriptStudio, object: nil)
+                    } label: {
+                        Label(lm.l(.menuScriptStudio), systemImage: "sparkles")
+                    }
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -159,6 +165,13 @@ struct ScriptEditorView: View {
             HStack {
                 Button(lm.l(.edExport)) { Task { await exportText(draftContent) } }
                     .disabled(draftContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button {
+                    StudioLaunch.shared.rewrite = .init(title: draftTitle, content: draftContent)
+                    NotificationCenter.default.post(name: .cueflowOpenScriptStudio, object: nil)
+                } label: {
+                    Label(lm.l(.stuRewrite), systemImage: "sparkles")
+                }
+                .disabled(draftContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Spacer()
                 Button(lm.l(.libUseInPrompter)) { model.loadLibraryScript(id) }
                     .keyboardShortcut(.defaultAction)

@@ -310,6 +310,29 @@
           "placeholder": { "zh": "简历要点、项目细节等（可从文档导入）", "en": "Resume points, project details" }
         }
       ]
+    },
+    {
+      "id": "rewrite",
+      "version": 1,
+      "icon": "wand.and.stars",
+      "hidden": true,
+      "name": { "zh": "AI 润色 / 改写", "en": "AI Polish / Rewrite" },
+      "tagline": { "zh": "把现有脚本改写成更顺口、更有网感的版本", "en": "Rewrite an existing script" },
+      "durationPresets": [],
+      "defaultDuration": 0,
+      "defaultTone": "warm",
+      "fields": [
+        {
+          "id": "original", "kind": "multiline", "required": true, "maxLength": 8000, "allowsImport": true,
+          "label": { "zh": "原稿", "en": "Original Script" },
+          "placeholder": { "zh": "要润色/改写的脚本全文（也可从文档导入）", "en": "The script to polish (or import a document)" }
+        },
+        {
+          "id": "instruction", "kind": "multiline", "required": false, "maxLength": 1000,
+          "label": { "zh": "改写要求", "en": "Instructions" },
+          "placeholder": { "zh": "不填=默认口语化润色。例：更幽默 / 压缩到一半 / 改成直播开场风格", "en": "Empty = default polish. e.g. funnier / half the length" }
+        }
+      ]
     }
   ]
 }
