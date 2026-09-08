@@ -3,7 +3,9 @@
 All notable changes to CueFlow (随读) are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased (v1.2.0) — AI Script Studio
+## v1.2.0 — 2026-09-08
+
+AI Script Studio and voice-follow improvements.
 
 ### Added
 
@@ -21,13 +23,27 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - Entry points: menu bar → "Generate from Template…", the scripts submenu, and
   the ✨ button in the Script Editor sidebar.
 
+### Voice follow
+
+- Keep upcoming lines visible using actual wrapped-text layout, with smoother
+  follow motion and protection against unintended backwards movement.
+- Improve recognition of deliberate jumps, nearby continuation and Chinese
+  quantities such as `1万` / `一万`, preserving the original script display.
+- Prevent a misrecognized Chinese sentence ending from advancing into the next
+  paragraph through overly broad phonetic matching.
+- Update the experimental local Whisper path to bounded audio windows and
+  completed, time-aligned results; cancel stale results on stop or restart.
+- Default recognition selection is unchanged. Local Whisper remains experimental:
+  jump following improved in a short synthetic-audio comparison, but initial
+  acquisition was slower. Responsiveness still varies with speech and system
+  recognition; this release does not promise immediate tracking in every case.
+
 ### Privacy & security
 
 - The language-model API key and all prompt templates live only on a Cloudflare
   Workers gateway — nothing sensitive ships in the app. Requests are rate-limited
   per anonymous device ID and IP with a global daily circuit breaker. Your field
-  content is forwarded to generate the script and never stored; a one-time notice
-  explains this before the first cloud generation.
+  content is forwarded to generate the script and never stored; the app explains this in its privacy information.
 
 ## v1.1.0 — 2026-06-27
 

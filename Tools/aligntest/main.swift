@@ -54,5 +54,43 @@ let tf = AlignmentEngine.simulate(script: fuzzyScript, spoken: fuzzySpoken)
 print("fuzzy script: \(fuzzyScript)  trace: \(tf)")
 check((tf.last ?? 0) >= fuzzyScript.count - 1, "fuzzy(homophone+near word) reaches end: \(tf.last ?? -1)/\(fuzzyScript.count)")
 
+// Isolated remote phrases must not move the viewport; repeated callbacks
+// are not additional evidence. A sustained jump must eventually recover.
+let sections = ScriptTokenizer.tokens("今天我们介绍产品功能和使用方法。" + String(repeating: "春夏秋冬山川河流", count: 8) + "请认真检查录音设备是否连接正常然后开始朗读")
+let relocation = AlignmentEngine(script: sections)
+_ = relocation.consume(recognizedTail: ScriptTokenizer.tokens("今天我们介绍"))
+let beforeNoise = relocation.cursor
+let remote = ScriptTokenizer.tokens("请认真")
+for _ in 0..<8 { _ = relocation.consume(recognizedTail: remote) }
+check(relocation.cursor == beforeNoise, "duplicate remote partials do not confirm a jump")
+_ = relocation.consume(recognizedTail: ScriptTokenizer.tokens("请认真检"))
+check(relocation.cursor == sections.count - ScriptTokenizer.tokens("查录音设备是否连接正常然后开始朗读").count,
+      "unique four-token jump acquires in first matching callback")
+var remoteProgress: [String] = []
+for token in ScriptTokenizer.tokens("请认真检查录音设备是否连接正常然后开始朗读") {
+    remoteProgress.append(token)
+    _ = relocation.consume(recognizedTail: remoteProgress)
+}
+check(relocation.cursor == sections.count, "sustained remote speech reacquires script")
+let repeated = ScriptTokenizer.tokens("欢迎来到今天的课堂我们学习如何表达。欢迎来到今天的课堂我们学习如何表达。")
+let repetitionTrace = AlignmentEngine.simulate(script: repeated, spoken: repeated)
+check(repetitionTrace.last == repeated.count, "repeated sentences reach end")
+check(zip(repetitionTrace, repetitionTrace.dropFirst()).allSatisfy { $0.1 >= $0.0 }, "repeated sentences do not rewind")
+
+let restarted = AlignmentEngine(script: script)
+_ = restarted.consume(recognizedTail: script)
+restarted.beginRecognitionSession()
+for n in 1...8 { _ = restarted.consume(recognizedTail: Array(script.prefix(n))) }
+check(restarted.cursor == 8, "recognizer restart permits a genuine reread of the opening")
+
+let boundaryScript = "第二个步骤是检查窗口的位置，请确保下一句话完整显示，不要等文字滚到边缘才继续。现在直接跳到最后一段。"
+let boundary = AlignmentEngine(script: ScriptTokenizer.tokens(boundaryScript))
+_ = boundary.consume(recognizedTail: ScriptTokenizer.tokens("不要等文字滚到边"))
+let beforeBoundary = boundary.cursor
+_ = boundary.consume(recognizedTail: ScriptTokenizer.tokens("第二個步驟是檢查窗口的位置，請確保下一句話完整顯示，不要等文字滾到邊緣才講"))
+check(boundary.cursor == beforeBoundary, "wrong Chinese sentence ending does not fuzzy-match into next paragraph")
+_ = boundary.consume(recognizedTail: ScriptTokenizer.tokens("不要等文字滚到边缘才继续"))
+check(boundary.cursor == ScriptTokenizer.tokens("第二个步骤是检查窗口的位置，请确保下一句话完整显示，不要等文字滚到边缘才继续").count, "corrected sentence ending resumes without overshoot")
+
 print(failures == 0 ? "\nALL PASS ✅" : "\n\(failures) CHECK(S) FAILED ❌")
 exit(failures == 0 ? 0 : 1)

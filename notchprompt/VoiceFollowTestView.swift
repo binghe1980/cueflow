@@ -216,33 +216,16 @@ struct FollowingPrompterView: View {
     var anchorFraction: CGFloat = 0.30
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: fontSize * 0.5) {
-                    ForEach(Array(vf.lines.enumerated()), id: \.offset) { idx, _ in
-                        Text(voiceWaveAttributed(line: vf.lines[idx],
-                                                 lineStart: vf.lineStartOffset(idx),
-                                                 lead: vf.displayCharOffset))
-                            .font(.system(size: fontSize, weight: idx == vf.displayLineIndex ? .semibold : .regular))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .id(idx)
-                    }
-                }
-                .padding(.top, 8)
-                .padding(.bottom, 400)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollIndicators(.hidden)
-            .onChange(of: vf.displayLineIndex) { _, line in
-                withAnimation(.easeInOut(duration: 0.35)) {
-                    proxy.scrollTo(line, anchor: UnitPoint(x: 0.5, y: anchorFraction))
-                }
-            }
-            .onChange(of: vf.isListening) { _, listening in
-                if listening {
-                    proxy.scrollTo(vf.displayLineIndex, anchor: UnitPoint(x: 0.5, y: anchorFraction))
-                }
-            }
-        }
+        FollowingTextView(text: vf.lines.joined(separator: "\n"),
+                          fontSize: fontSize,
+                          highlight: vf.displayCharOffset,
+                          scrollLead: vf.scrollCharOffset,
+                          anchorFraction: anchorFraction,
+                          reset: vf.followReset,
+                          reread: vf.rereadRevision,
+                          confirmedOffset: vf.readUpToOffset,
+                          diagnosticSequence: vf.diagnosticSequence,
+                          recognitionTime: vf.diagnosticRecognitionTime)
+            .clipped()
     }
 }

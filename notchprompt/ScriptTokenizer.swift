@@ -31,7 +31,15 @@ enum ScriptTokenizer {
             guard wordStart >= 0, !wordChars.isEmpty else { wordStart = -1; wordChars = ""; return }
             let norm = normalize(wordChars)
             if !norm.isEmpty {
-                tokens.append(ScriptToken(text: norm, start: wordStart, end: end))
+                if let reading = quantityReading(norm, chars: chars, start: wordStart, end: end) {
+                    // Several spoken syllables can belong to one printed integer.
+                    // Keep the original span; never replace the user's script.
+                    for syllable in reading {
+                        tokens.append(ScriptToken(text: String(syllable), start: wordStart, end: end))
+                    }
+                } else {
+                    tokens.append(ScriptToken(text: norm, start: wordStart, end: end))
+                }
             }
             wordStart = -1
             wordChars = ""
@@ -54,6 +62,24 @@ enum ScriptTokenizer {
         }
         flushWord(end: chars.count)
         return tokens
+    }
+
+    /// Narrowly normalize integer quantities: "100万" and "一百万" must
+    /// sound the same to the aligner. Leave identifiers, years, English and
+    /// decimal expressions alone rather than guessing their spoken form.
+    private static func quantityReading(_ normalized: String, chars: [Character], start: Int, end: Int) -> String? {
+        guard end < chars.count, "十百千万萬亿億元块塊个個".contains(chars[end]),
+              normalized.count <= 12,
+              normalized.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+              normalized.count == 1 || normalized.first != "0",
+              let number = Int64(normalized) else { return nil }
+        if start >= 2, ".．:：".contains(chars[start - 1]), chars[start - 2].isNumber { return nil }
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.numberStyle = .spellOut
+        guard let reading = formatter.string(from: NSNumber(value: number)),
+              reading.allSatisfy(isCJK) else { return nil }
+        return reading
     }
 
     /// Convenience: just the normalized token strings (used for recognized text).

@@ -52,3 +52,8 @@ landing/
 *.xccheckout
 *.xcscmblueprint
 *~.nib
+
+## Local diagnostics, project memory, and implementation notes
+work/
+MEMORY.md
+Tech-spec-*.md

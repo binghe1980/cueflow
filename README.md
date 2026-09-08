@@ -7,9 +7,9 @@
 **贴着刘海的 Mac 提词器 —— 会"听"你朗读、自动跟随滚动**
 
 [![License](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.1.0-3b82f6.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.2.0-3b82f6.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/macOS-14%2B-111827.svg?logo=apple&logoColor=white)](#系统要求)
-[![Chip](https://img.shields.io/badge/Apple%20Silicon%20%26%20Intel-supported-f59e0b.svg)](#系统要求)
+[![Chip](https://img.shields.io/badge/Apple%20Silicon-supported-f59e0b.svg)](#系统要求)
 [![Website](https://img.shields.io/badge/官方网站-cueflow.flowlab.im-16a34a.svg)](https://cueflow.flowlab.im/)
 
 **官方网站 · [cueflow.flowlab.im](https://cueflow.flowlab.im/)** &nbsp;|&nbsp; **简体中文** &nbsp;·&nbsp; [English](README.en.md)
@@ -57,18 +57,18 @@
 ## 系统要求
 
 - **macOS 14.0（Sonoma）或更高版本**
-- Apple Silicon 或 Intel Mac 均可运行
+- 当前发行安装包适用于 **Apple Silicon（Apple 芯片）**；Intel 不包含在本版安装包中。
 - **语音跟随**：
-  - 「中文 / 英文」模式使用 macOS 内置语音识别，Apple Silicon 与 Intel 都可用；
+  - 「中文 / 英文」模式使用 macOS 内置语音识别，使用系统可用的识别能力；
   - 「中英混读（WhisperKit）」为本机离线识别，**推荐 Apple Silicon**，效果与速度更佳。
 
 ## 下载与安装
 
-1. 打开 [Releases 页面](https://github.com/binghe1980/cueflow/releases)，下载最新的 `CueFlow-v1.1.0-macos.dmg`。
+1. 打开 [Releases 页面](https://github.com/binghe1980/cueflow/releases)，下载最新的 `CueFlow-v1.2.0-macos.dmg`。
 2. 双击打开 DMG，把 **CueFlow** 拖到 **应用程序（Applications）** 文件夹。
 3. 从「启动台 / 应用程序」打开 CueFlow，菜单栏会出现它的图标。
 
-> 安装包约 135 MB，因为内置了离线语音模型，下载后**无需联网**即可使用语音跟随。
+> 安装包约 135 MB，因为内置了离线语音模型，下载后可使用**无需联网的 WhisperKit 本地中英混读**；Apple 识别路径是否需要联网取决于系统可用能力。
 >
 > 已发布版本支持**软件内自动更新**：有新版时会在 App 内提示，一键升级。
 
@@ -105,7 +105,7 @@ CueFlow 把"读稿这件事"尽量留在你的电脑里：
 - **中文 / 英文模式**：优先使用 macOS **本机语音识别**；如果你的 Mac 不支持所选语言的本机识别，macOS 可能会**回落到苹果云端识别**（此时界面会标注「云端」）。这部分由 **Apple 的语音识别与隐私政策**管辖。
 - **排练统计**等使用数据仅保存在本机，不上传。
 - **CueFlow 自身不会上传、保存或转发你的音频，也没有任何第三方统计、埋点或广告 SDK。**
-- App 请求的网络权限仅用于：当本机没有内置模型时，按需从 Hugging Face 下载语音模型（发行版已内置模型，正常情况下用不到）；以及检查软件更新。
+- App 请求的网络权限仅用于：当本机没有内置模型时，按需从 Hugging Face 下载语音模型（发行版已内置模型，正常情况下用不到）；检查软件更新，以及用户主动使用 AI 脚本工坊时生成或润色稿件。
 
 ## 从源码构建
 
@@ -123,14 +123,14 @@ open notchprompt.xcodeproj
 命令行打包本地 DMG（ad-hoc 签名，供本机自测）：
 
 ```bash
-./scripts/build_release_zip.sh v1.1.0
-# 产物：dist/CueFlow-v1.1.0-macos.dmg
+./scripts/build_release_zip.sh v1.2.0
+# 产物：dist/CueFlow-v1.2.0-macos.dmg
 ```
 
 正式发行版用 Developer ID 签名 + Apple 公证打包（需配好证书与公证凭据）：
 
 ```bash
-./scripts/sign_notarize_release.sh v1.1.0
+./scripts/sign_notarize_release.sh v1.2.0
 ```
 
 ## 校验文件（可选）
@@ -138,7 +138,7 @@ open notchprompt.xcodeproj
 下载后可核对 SHA-256，确认文件完整、未被篡改：
 
 ```bash
-shasum -a 256 ~/Downloads/CueFlow-v1.1.0-macos.dmg
+shasum -a 256 ~/Downloads/CueFlow-v1.2.0-macos.dmg
 ```
 
 > 每个 Release 页面会附上官方 SHA-256 值，比对一致即可放心安装。
@@ -160,5 +160,5 @@ CueFlow 基于以下开源项目构建，谨致谢意：
 ---
 
 <div align="center">
-<sub>CueFlow · 随读 — v1.1.0 · 为中文创作者打造</sub>
+<sub>CueFlow · 随读 — v1.2.0 · 为中文创作者打造</sub>
 </div>

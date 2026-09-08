@@ -123,16 +123,24 @@ final class VoiceFollowController: ObservableObject {
     @Published var audioLevel: Float = 0
     @Published private(set) var cursor: Int = 0
     @Published private(set) var onDevice = false
-    /// Smoothed, slightly-anticipatory leading edge in character offsets, driven
-    /// at ~60fps. Gives a flowing "follow" feel instead of discrete jumps.
+    /// Smoothed confirmed highlight. Viewport anticipation is kept separate so
+    /// unread words are never marked read just to reveal the next line.
     @Published var displayCharOffset: Double = 0
+    @Published private(set) var scrollCharOffset: Double = 0
+    @Published private(set) var followReset = UUID()
+    @Published private(set) var rereadRevision = 0
+    private(set) var diagnosticSequence = 0
+    private(set) var diagnosticRecognitionTime: Double = 0
+    private var previousRecognitionTime: Double = 0
 
     private(set) var lines: [String] = []
     private var lineStartOffsets: [Int] = []
+    private var scriptCharacterCount = 0
     private var scriptTokens: [ScriptToken] = []
     private var aligner: AlignmentEngine?
     private var engine: AppleSpeechEngine?
     private var whisperEngine: WhisperKitEngine?
+    private var whisperStartTask: Task<Void, Never>?
     private var localeID = "zh-CN"
     private var restartCount = 0
     private var triedServer = false
@@ -192,11 +200,14 @@ final class VoiceFollowController: ObservableObject {
         // following. Tokens, lines and offsets all derive from the same normalized
         // text, so alignment stays consistent. (The original script is untouched.)
         let normalized = Self.collapseBlankLines(scriptText)
+        scriptCharacterCount = normalized.count
         scriptTokens = ScriptTokenizer.tokenize(normalized)
         aligner = AlignmentEngine(script: scriptTokens.map(\.text))
         cursor = 0
         baseCharOffset = 0
         displayCharOffset = 0
+        scrollCharOffset = 0
+        followReset = UUID()
         charRateEMA = 0
         lastBaseAdvance = Date()
         lines = normalized.components(separatedBy: "\n")
@@ -245,6 +256,8 @@ final class VoiceFollowController: ObservableObject {
 
     func start(scriptText: String, localeID: String, useWhisper: Bool = false) async {
         self.localeID = localeID
+        previousRecognitionTime = 0
+        FollowDiagnostics.shared.record(.session, ["whisper": useWhisper ? 1 : 0])
         restartCount = 0
         triedServer = false
         hasText = false
@@ -280,10 +293,14 @@ final class VoiceFollowController: ObservableObject {
         let hint = dominantLanguageHint
         let w = WhisperKitEngine()
         w.onStatus = { [weak self] s in self?.status = s }
+        w.onFailure = { [weak self] message in
+            self?.stop()
+            self?.status = message
+        }
         w.onText = { [weak self] t in self?.handleRecognized(t) }
         w.onLevel = { [weak self] l in self?.audioLevel = l }
         whisperEngine = w
-        Task { await w.start(languageHint: hint) }
+        whisperStartTask = Task { await w.start(languageHint: hint) }
     }
 
     /// Steer Whisper by the script's dominant language (auto-detect tends to
@@ -295,12 +312,15 @@ final class VoiceFollowController: ObservableObject {
     }
 
     func stop() {
+        FollowDiagnostics.shared.record(.stopped, [:])
         isListening = false
         displayRunning = false
         displayTask?.cancel()
         displayTask = nil
         engine?.stop()
         engine = nil
+        whisperStartTask?.cancel()
+        whisperStartTask = nil
         whisperEngine?.stop()
         whisperEngine = nil
         audioLevel = 0
@@ -311,6 +331,11 @@ final class VoiceFollowController: ObservableObject {
         aggressiveLead = false
         let requireOnDevice = !triedServer // try on-device first, then server
         let eng = AppleSpeechEngine(localeID: localeID, requireOnDevice: requireOnDevice)
+        FollowDiagnostics.shared.record(.engine, [
+            "phase": 0, "requireOnDevice": requireOnDevice ? 1 : 0,
+            "supportsOnDevice": eng.supportsOnDevice ? 1 : 0,
+            "available": eng.isAvailable ? 1 : 0
+        ])
         guard eng.recognizerExists else { status = L(.vfUnavailable) + " [recognizer=nil]"; return }
 
         eng.onText = { [weak self] text in self?.handleRecognized(text) }
@@ -319,10 +344,12 @@ final class VoiceFollowController: ObservableObject {
 
         do {
             try eng.start()
+            aligner?.beginRecognitionSession()
             engine = eng
             isListening = true
             hasText = false
             onDevice = requireOnDevice && eng.supportsOnDevice
+            FollowDiagnostics.shared.record(.engine, ["phase": 1, "onDevice": onDevice ? 1 : 0])
             if onDevice {
                 status = L(.vfListening) + " · " + L(.vfOnDevice)
                 hint = ""
@@ -331,6 +358,11 @@ final class VoiceFollowController: ObservableObject {
                 hint = L(.vfEnableDictationHint)
             }
         } catch {
+            FollowDiagnostics.shared.record(.engine, [
+                "phase": 2, "requireOnDevice": requireOnDevice ? 1 : 0,
+                "supportsOnDevice": eng.supportsOnDevice ? 1 : 0,
+                "errorCode": Double((error as NSError).code)
+            ])
             if requireOnDevice && !triedServer {
                 triedServer = true       // on-device failed to start → use server
                 startEngine()
@@ -352,6 +384,10 @@ final class VoiceFollowController: ObservableObject {
         engine = nil
 
         if let error {
+            FollowDiagnostics.shared.record(.engine, [
+                "phase": 3, "onDevice": onDevice ? 1 : 0,
+                "hasText": hasText ? 1 : 0, "errorCode": Double((error as NSError).code)
+            ])
             // On-device errored before producing any text → fall back to server.
             if onDevice && !triedServer && !hasText {
                 triedServer = true
@@ -380,12 +416,25 @@ final class VoiceFollowController: ObservableObject {
     }
 
     private func handleRecognized(_ text: String) {
+        let start = ProcessInfo.processInfo.systemUptime
+        let oldCursor = cursor
+        diagnosticSequence += 1
+        diagnosticRecognitionTime = start
         recognizedText = text
         if !text.isEmpty { hasText = true; restartCount = 0 }
         guard let aligner else { return }
         let tokens = ScriptTokenizer.tokens(text)
         let newCursor = aligner.consume(recognizedTail: tokens)
         if newCursor != cursor { cursor = newCursor; updateBase() }
+        FollowDiagnostics.shared.record(.recognition, [
+            "sequence": Double(diagnosticSequence),
+            "callbackGapMs": previousRecognitionTime == 0 ? -1 : (start - previousRecognitionTime) * 1000,
+            "processingMs": (ProcessInfo.processInfo.systemUptime - start) * 1000,
+            "before": Double(oldCursor), "after": Double(cursor),
+            "tokenCount": Double(tokens.count), "onDevice": onDevice ? 1 : 0,
+            "decision": Double(aligner.decision.rawValue), "matchedLength": Double(aligner.matchedLength)
+        ])
+        previousRecognitionTime = start
     }
 
     private func updateBase() {
@@ -393,12 +442,23 @@ final class VoiceFollowController: ObservableObject {
         let newBase = Double(cursor > 0 ? scriptTokens[min(cursor, count) - 1].end : 0)
         let now = Date()
         let dt = now.timeIntervalSince(lastBaseAdvance)
-        if newBase > baseCharOffset, dt > 0.05 {
-            let inst = (newBase - baseCharOffset) / dt
+        let advance = newBase - baseCharOffset
+        if advance > 0, advance <= 20, dt > 0.05, dt < 2 {
+            let inst = min(12, advance / dt)
             charRateEMA = (charRateEMA == 0) ? inst : (charRateEMA * 0.7 + inst * 0.3)
         }
+        if dt >= 2 || advance > 20 { charRateEMA = 0 }
         lastBaseAdvance = now
-        if newBase < displayCharOffset { displayCharOffset = newBase } // reread: snap edge back
+        if newBase < baseCharOffset {
+            rereadRevision += 1
+            displayCharOffset = newBase
+            scrollCharOffset = newBase
+            charRateEMA = 0
+        }
+        if advance > 20 {
+            displayCharOffset = newBase
+            scrollCharOffset = newBase
+        }
         baseCharOffset = newBase
     }
 
@@ -415,8 +475,11 @@ final class VoiceFollowController: ObservableObject {
                 let leadSeconds = aggressiveLead ? 0.75 : 0.4
                 let leadCap = aggressiveLead ? 12.0 : 6.0
                 let lead = sincePause < 0.85 ? min(leadCap, charRateEMA * leadSeconds) : 0
-                let target = baseCharOffset + lead
-                displayCharOffset += (target - displayCharOffset) * min(1.0, 10.0 * dt)
+                // Highlight only confirmed speech. The viewport may anticipate,
+                // but never retreats when prediction expires during a pause.
+                displayCharOffset += (baseCharOffset - displayCharOffset) * min(1.0, 18.0 * dt)
+                let target = min(Double(scriptCharacterCount), baseCharOffset + lead)
+                scrollCharOffset = max(scrollCharOffset, target)
             }
         }
     }
