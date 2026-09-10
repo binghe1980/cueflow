@@ -7,8 +7,8 @@
 #      (Xcode > Settings > Accounts > Manage Certificates > + > Developer ID Application).
 #   2. A stored notarization profile created once with:
 #        xcrun notarytool store-credentials cueflow-notary \
-#          --apple-id "binghe1980@users.noreply.github.com" \
-#          --team-id  "UL48X4L545" \
+#          --apple-id "<apple-id-email>" \
+#          --team-id  "<developer-team-id>" \
 #          --password "<app-specific-password>"
 #      (Team ID must match the Developer ID Application certificate's team.)
 #
@@ -54,9 +54,14 @@ xcodebuild \
   -derivedDataPath "$DERIVED_DATA_PATH" \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGN_IDENTITY="" \
+  DEPLOYMENT_POSTPROCESSING=YES \
+  STRIP_INSTALLED_PRODUCT=YES \
+  STRIP_STYLE=debugging \
   build
 
 [[ -d "$APP_PATH" ]] || { echo "Expected app bundle not found at: $APP_PATH" >&2; exit 1; }
+
+python3 "$ROOT_DIR/scripts/check_release_privacy.py" "$APP_PATH"
 
 # Sparkle ships nested helpers (XPC services, Autoupdate, Updater.app) that must
 # be re-signed inside-out with your Developer ID + hardened runtime before the

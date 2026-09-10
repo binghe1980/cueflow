@@ -3,6 +3,16 @@
 All notable changes to CueFlow (随读) are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## v1.2.1 — 2026-09-10
+
+Privacy maintenance release. Application behavior, service endpoints and
+recognition settings are unchanged.
+
+- Remove internal backend sources and operational notes from public history.
+- Replace personal contact details in build documentation with generic examples.
+- Map build-machine paths to neutral paths in distributable binaries.
+- Retire older GitHub installer downloads; use this notarized maintenance build.
+
 ## v1.2.0 — 2026-09-08
 
 AI Script Studio and voice-follow improvements.
