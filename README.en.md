@@ -6,7 +6,7 @@
 
 **A Mac teleprompter that hugs the notch — and *listens* as you read, scrolling to follow you**
 
-[![License](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/version-v1.2.1-3b82f6.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/macOS-14%2B-111827.svg?logo=apple&logoColor=white)](#requirements)
 [![Chip](https://img.shields.io/badge/Apple%20Silicon-supported-f59e0b.svg)](#requirements)
@@ -155,7 +155,9 @@ CueFlow is built on top of these open-source projects — thank you:
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full third-party license list.
 
-This project is released under the **MIT License** — see [LICENSE](LICENSE). You're free to use, modify, and distribute it; just keep the copyright and license notices.
+Original work is licensed under [MITNC-1.0](./LICENSE), which permits use, modification, distribution and commercial use subject to its terms. Third-party materials retain their own licenses.
+
+Anthropic, PBC, its affiliates and those acting on their behalf receive no rights, including for scraping, retention, training or evaluation. Independent users may still choose Claude, Claude Code or other tools for their own permitted uses.
 
 ---
 

@@ -1,12 +1,12 @@
 # Third-Party Notices / 第三方许可声明
 
-CueFlow (随读) is open-source software released under the MIT License. It is a
+CueFlow’s original contributions use [MITNC-1.0](LICENSE). CueFlow is a
 derivative work of **NotchPrompt** and bundles / depends on several third-party
 components. This file lists each upstream project and its license, as required
 by those licenses (the Apache-2.0 components in particular require that their
 NOTICE and attribution be preserved).
 
-CueFlow（随读）以 MIT 协议开源，基于 **NotchPrompt** 二次开发，并内置/依赖以下
+CueFlow（随读）的原创部分采用 [MITNC-1.0](LICENSE)，基于 **NotchPrompt** 二次开发，并内置/依赖以下
 第三方组件。下表列出每个上游项目及其许可证。其中 Apache-2.0 组件要求保留署名与
 NOTICE，特此声明。
 

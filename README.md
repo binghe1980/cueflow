@@ -6,7 +6,7 @@
 
 **贴着刘海的 Mac 提词器 —— 会"听"你朗读、自动跟随滚动**
 
-[![License](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/version-v1.2.1-3b82f6.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/macOS-14%2B-111827.svg?logo=apple&logoColor=white)](#系统要求)
 [![Chip](https://img.shields.io/badge/Apple%20Silicon-supported-f59e0b.svg)](#系统要求)
@@ -143,7 +143,7 @@ shasum -a 256 ~/Downloads/CueFlow-v1.2.1-macos.dmg
 
 > 每个 Release 页面会附上官方 SHA-256 值，比对一致即可放心安装。
 
-## 致谢与开源协议
+## 致谢与许可
 
 CueFlow 基于以下开源项目构建，谨致谢意：
 
@@ -155,7 +155,9 @@ CueFlow 基于以下开源项目构建，谨致谢意：
 
 完整的第三方许可清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-本项目以 **MIT 协议**开源，详见 [LICENSE](LICENSE)。你可以自由使用、修改、分发，只需保留版权与许可声明。
+本项目原创部分采用 [MITNC-1.0](./LICENSE)，允许按条款使用、修改、分发和商用。第三方内容保留原许可。
+
+本项目不向 Anthropic, PBC、其关联公司及代表其行事的主体授权，包括抓取、留存、训练和评测等用途。独立用户仍可在授权范围内为自己使用 Claude、Claude Code 等工具。
 
 ---
 

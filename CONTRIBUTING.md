@@ -33,5 +33,5 @@ swiftc notchprompt/CueScript.swift Tools/cuetest/main.swift -o .build-dd/cuetest
 
 ## 许可证 / License
 
-提交即表示你同意以 **MIT 协议**贡献你的代码。
-By contributing, you agree your contributions are licensed under the **MIT License**.
+提交即表示你同意以 [MITNC-1.0](LICENSE) 许可你新提交的原创代码。
+By contributing, you agree your new original contributions are licensed under [MITNC-1.0](LICENSE).

@@ -286,7 +286,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CueFlow;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MIT License. Based on NotchPrompt (MIT).";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MITNC-1.0. Based on NotchPrompt (MIT).";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CueFlow 用麦克风识别你的朗读来同步滚动提词。本机模型可用时全程在设备上处理；若系统不支持所选语言的本机识别，macOS 可能改用苹果云端识别（界面会标注“云端”）。CueFlow 自身不会上传或存储你的音频。 / CueFlow uses the microphone to follow your reading. Audio is processed on-device when supported; if your Mac lacks on-device recognition for the selected language, macOS may fall back to Apple's speech servers (shown as “cloud” in the UI). CueFlow itself never uploads or stores your audio.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CueFlow 用语音识别定位你读到的位置，实现自动跟随滚动。 / CueFlow uses speech recognition to track your position in the script for auto-scrolling.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -326,7 +326,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CueFlow;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MIT License. Based on NotchPrompt (MIT).";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MITNC-1.0. Based on NotchPrompt (MIT).";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CueFlow 用麦克风识别你的朗读来同步滚动提词。本机模型可用时全程在设备上处理；若系统不支持所选语言的本机识别，macOS 可能改用苹果云端识别（界面会标注“云端”）。CueFlow 自身不会上传或存储你的音频。 / CueFlow uses the microphone to follow your reading. Audio is processed on-device when supported; if your Mac lacks on-device recognition for the selected language, macOS may fall back to Apple's speech servers (shown as “cloud” in the UI). CueFlow itself never uploads or stores your audio.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CueFlow 用语音识别定位你读到的位置，实现自动跟随滚动。 / CueFlow uses speech recognition to track your position in the script for auto-scrolling.";
 				LD_RUNPATH_SEARCH_PATHS = (
