@@ -25,6 +25,7 @@ struct ScrollingTextView: View {
     let savedScrollPhaseForResume: CGFloat?
     let onSaveScrollPhaseForResume: ((CGFloat) -> Void)?
     let onReachedEnd: (() -> Void)?
+    var onProgress: ((Double) -> Void)? = nil
 
     private static let loopGap: CGFloat = 24
     private static let activeTickInterval: TimeInterval = 1.0 / 60.0
@@ -131,8 +132,8 @@ struct ScrollingTextView: View {
                         .offset(y: effectiveOffsetY)
                     } else {
                         Text(emptyStateMessage)
-                            .font(.system(size: max(fontSize * 0.72, 13), weight: .regular, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.75))
+                            .font(.system(size: max(fontSize * 0.72, 13), weight: .medium))
+                            .foregroundStyle(.white.opacity(0.65))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                             .padding(.horizontal, 12)
@@ -209,9 +210,9 @@ struct ScrollingTextView: View {
     }
 
     private var scrollingContent: some View {
-        Text(text)
-            .font(.system(size: fontSize, weight: .regular, design: .monospaced))
-            .foregroundStyle(.white)
+        Text(OralMarkup.styledAttributedString(for: text, baseFontSize: fontSize))
+            .font(.system(size: fontSize, weight: .medium))
+            .lineSpacing(fontSize * 0.32)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -268,6 +269,7 @@ struct ScrollingTextView: View {
         let desired = desiredSpeedMultiplier()
         currentSpeedMultiplier = desired
         targetSpeedMultiplier = desired
+        reportProgress()
     }
 
     private func restoreOrResetPhase() {
@@ -382,6 +384,16 @@ struct ScrollingTextView: View {
         if scrollMode == .infinite, phase >= cycleLength * 8 {
             phase = phase.truncatingRemainder(dividingBy: cycleLength)
         }
+        reportProgress()
+    }
+
+    private func reportProgress() {
+        guard let onProgress, hasContent, hasMeasuredContentHeight else { return }
+        let span = max(1, endPhase - topOfScriptPhaseFloor)
+        let raw = scrollMode == .stopAtEnd
+            ? (phase - topOfScriptPhaseFloor) / span
+            : (phase.truncatingRemainder(dividingBy: cycleLength) - topOfScriptPhaseFloor) / max(1, cycleLength)
+        onProgress(min(1.0, max(0.0, Double(raw))))
     }
 }
 

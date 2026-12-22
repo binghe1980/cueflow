@@ -276,7 +276,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
@@ -285,21 +285,22 @@
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = CueFlow;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MITNC-1.0. Based on NotchPrompt (MIT).";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CueFlow 用麦克风识别你的朗读来同步滚动提词。本机模型可用时全程在设备上处理；若系统不支持所选语言的本机识别，macOS 可能改用苹果云端识别（界面会标注“云端”）。CueFlow 自身不会上传或存储你的音频。 / CueFlow uses the microphone to follow your reading. Audio is processed on-device when supported; if your Mac lacks on-device recognition for the selected language, macOS may fall back to Apple's speech servers (shown as “cloud” in the UI). CueFlow itself never uploads or stores your audio.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CueFlow 用语音识别定位你读到的位置，实现自动跟随滚动。 / CueFlow uses speech recognition to track your position in the script for auto-scrolling.";
+				INFOPLIST_KEY_CFBundleDisplayName = Cueflow;
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于本机实时预览视线角度以校准提词位置，不会录制或保存画面。";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Cueflow. MITNC-1.0. Based on NotchPrompt (MIT).";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别朗读进度并同步滚动提词，录音仅实时处理、不上传不存储。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于匹配朗读字词，让提词跟随你的语速自动滚动。";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
                 OTHER_SWIFT_FLAGS = "$(inherited) -file-prefix-map $(HOME)=/source";
                 OTHER_CFLAGS = "$(inherited) -ffile-prefix-map=$(HOME)=/source";
                 SWIFT_SERIALIZE_DEBUGGING_OPTIONS = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cueflow.app;
-				PRODUCT_NAME = CueFlow;
+				PRODUCT_NAME = Cueflow;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -316,7 +317,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
@@ -325,21 +326,22 @@
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = CueFlow;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "CueFlow (随读). MITNC-1.0. Based on NotchPrompt (MIT).";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CueFlow 用麦克风识别你的朗读来同步滚动提词。本机模型可用时全程在设备上处理；若系统不支持所选语言的本机识别，macOS 可能改用苹果云端识别（界面会标注“云端”）。CueFlow 自身不会上传或存储你的音频。 / CueFlow uses the microphone to follow your reading. Audio is processed on-device when supported; if your Mac lacks on-device recognition for the selected language, macOS may fall back to Apple's speech servers (shown as “cloud” in the UI). CueFlow itself never uploads or stores your audio.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CueFlow 用语音识别定位你读到的位置，实现自动跟随滚动。 / CueFlow uses speech recognition to track your position in the script for auto-scrolling.";
+				INFOPLIST_KEY_CFBundleDisplayName = Cueflow;
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于本机实时预览视线角度以校准提词位置，不会录制或保存画面。";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Cueflow. MITNC-1.0. Based on NotchPrompt (MIT).";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于识别朗读进度并同步滚动提词，录音仅实时处理、不上传不存储。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于匹配朗读字词，让提词跟随你的语速自动滚动。";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
                 OTHER_SWIFT_FLAGS = "$(inherited) -file-prefix-map $(HOME)=/source";
                 OTHER_CFLAGS = "$(inherited) -ffile-prefix-map=$(HOME)=/source";
                 SWIFT_SERIALIZE_DEBUGGING_OPTIONS = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cueflow.app;
-				PRODUCT_NAME = CueFlow;
+				PRODUCT_NAME = Cueflow;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;

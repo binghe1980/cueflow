@@ -1,0 +1,3 @@
+"NSMicrophoneUsageDescription" = "用于识别朗读进度并同步滚动提词，录音仅实时处理、不上传不存储。";
+"NSSpeechRecognitionUsageDescription" = "用于匹配朗读字词，让提词跟随你的语速自动滚动。";
+"NSCameraUsageDescription" = "用于本机实时预览视线角度以校准提词位置，不会录制或保存画面。";

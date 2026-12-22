@@ -1,9 +1,10 @@
 //
 //  ScriptLibrary.swift
-//  Cueflow (随读)
+//  Cueflow
 //
-//  Persistent library of saved scripts (records). Each item can be edited,
-//  renamed, deleted, imported, exported, and pushed to the prompter.
+//  Persistent library of saved scripts (records). Supports pinning frequently
+//  used openers to the top and one-click duplication for script revisions,
+//  while preserving 100% backward-compatible JSON decoding for existing users.
 //
 
 import Foundation
@@ -14,6 +15,28 @@ struct ScriptItem: Identifiable, Codable, Equatable {
     var title: String
     var content: String
     var updatedAt: Date = Date()
+    var isPinned: Bool = false
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, content, updatedAt, isPinned
+    }
+
+    init(id: UUID = UUID(), title: String, content: String, updatedAt: Date = Date(), isPinned: Bool = false) {
+        self.id = id
+        self.title = title
+        self.content = content
+        self.updatedAt = updatedAt
+        self.isPinned = isPinned
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try c.decode(String.self, forKey: .title)
+        content = try c.decode(String.self, forKey: .content)
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
+        isPinned = try c.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+    }
 }
 
 @MainActor
@@ -35,8 +58,6 @@ final class ScriptLibrary: ObservableObject {
     func content(for id: UUID) -> String? { item(id)?.content }
     func index(of id: UUID) -> Int? { items.firstIndex { $0.id == id } }
 
-    /// Next/previous item id for hands-free cycling (⌥⌘] / ⌥⌘[). Wraps around.
-    /// When nothing is active (or the id is gone) returns the first/last item.
     func cycledID(from current: UUID?, forward: Bool) -> UUID? {
         guard !items.isEmpty else { return nil }
         guard let current, let i = index(of: current) else {
@@ -52,9 +73,33 @@ final class ScriptLibrary: ObservableObject {
     @discardableResult
     func add(title: String, content: String) -> UUID {
         let item = ScriptItem(title: title, content: content)
-        items.insert(item, at: 0)
+        let firstUnpinned = items.firstIndex(where: { !$0.isPinned }) ?? items.endIndex
+        items.insert(item, at: firstUnpinned)
         save()
         return item.id
+    }
+
+    @discardableResult
+    func duplicate(id: UUID, copySuffix: String) -> UUID? {
+        guard let source = item(id) else { return nil }
+        let baseTitle = source.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newTitle = baseTitle.isEmpty ? copySuffix : "\(baseTitle) · \(copySuffix)"
+        let copy = ScriptItem(title: newTitle, content: source.content, updatedAt: Date(), isPinned: source.isPinned)
+        if let idx = index(of: id) {
+            items.insert(copy, at: min(items.count, idx + 1))
+        } else {
+            items.insert(copy, at: 0)
+        }
+        sortPinnedFirst()
+        save()
+        return copy.id
+    }
+
+    func togglePin(id: UUID) {
+        guard let i = index(of: id) else { return }
+        items[i].isPinned.toggle()
+        sortPinnedFirst()
+        save()
     }
 
     func setTitle(_ newTitle: String, for id: UUID) {
@@ -81,12 +126,19 @@ final class ScriptLibrary: ObservableObject {
         save()
     }
 
+    private func sortPinnedFirst() {
+        let pinned = items.filter(\.isPinned)
+        let unpinned = items.filter { !$0.isPinned }
+        items = pinned + unpinned
+    }
+
     // MARK: Persistence
 
     private func load() {
         guard let data = UserDefaults.standard.data(forKey: Self.key),
               let decoded = try? JSONDecoder().decode([ScriptItem].self, from: data) else { return }
         items = decoded
+        sortPinnedFirst()
     }
 
     private func save() {

@@ -60,29 +60,39 @@ struct SettingsLivePreview: View {
     @ObservedObject private var lm = LocalizationManager.shared
 
     var body: some View {
-        let aspect = max(0.2, model.overlayHeight / max(1, model.overlayWidth))
+        let isFloating = model.displayMode == .floating
+        let w = isFloating ? model.floatingWidth : model.overlayWidth
+        let h = isFloating ? model.floatingHeight : model.overlayHeight
+        let opacity = isFloating ? model.floatingOpacity : 1.0
+        let aspect = max(0.2, h / max(1, w))
         let previewWidth: CGFloat = 360
-        let previewHeight = max(70, min(220, previewWidth * aspect))
-        // Scale the real font size down into the preview box proportionally.
-        let scale = previewWidth / max(1, model.overlayWidth)
-        let previewFont = max(9, model.fontSize * scale * 1.6)
+        let previewHeight = max(70, min(200, previewWidth * aspect))
+        let scale = previewWidth / max(1, w)
+        let previewFont = max(10, model.fontSize * scale * 1.55)
 
         return VStack(alignment: .leading, spacing: 6) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(Color.black)
+                LinearGradient(colors: [Color.blue.opacity(0.22), Color.indigo.opacity(0.16)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.black.opacity(opacity))
+                    .padding(6)
                 Text(lm.l(.previewSample))
                     .font(.system(size: previewFont, weight: .medium))
+                    .lineSpacing(previewFont * 0.3)
                     .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(width: previewWidth, height: previewHeight)
             .animation(Motion.resolved(model.motionStyle), value: model.fontSize)
-            .animation(Motion.resolved(model.motionStyle), value: model.overlayWidth)
-            .animation(Motion.resolved(model.motionStyle), value: model.overlayHeight)
+            .animation(Motion.resolved(model.motionStyle), value: w)
+            .animation(Motion.resolved(model.motionStyle), value: h)
+            .animation(Motion.resolved(model.motionStyle), value: opacity)
 
-            Text("\(Int(model.overlayWidth)) × \(Int(model.overlayHeight))  ·  \(Int(model.fontSize))pt")
+            Text("\(Int(w)) × \(Int(h))  ·  \(Int(model.fontSize))pt" + (isFloating ? "  ·  \(Int((opacity * 100).rounded()))%" : ""))
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(.secondary)
         }

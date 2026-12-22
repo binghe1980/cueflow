@@ -1,18 +1,23 @@
 //
 //  StatsView.swift
-//  Cueflow (随读)
+//  Cueflow
 //
-//  F6-D: Rehearsal stats window (opened from the menu bar). Read-only view over
-//  StatsStore with a "clear" action. Independently authored; no third-party code.
+//  Rehearsal stats view with Swift Charts pace trend visualization and
+//  individual session deletion. Local-only, never uploaded.
 //
 
-import SwiftUI
 import AppKit
+import Charts
+import SwiftUI
 
 struct StatsView: View {
     @ObservedObject private var store = StatsStore.shared
     @ObservedObject private var lm = LocalizationManager.shared
     @State private var confirmingClear = false
+
+    private var chartSessions: [RehearsalSession] {
+        Array(store.sessions.prefix(12).reversed())
+    }
 
     var body: some View {
         ScrollView {
@@ -21,15 +26,21 @@ struct StatsView: View {
                 if store.sessions.isEmpty {
                     emptyState
                 } else {
-                    latestCard
-                    totalsCard
+                    HStack(alignment: .top, spacing: 14) {
+                        latestCard
+                        totalsCard
+                            .frame(width: 240)
+                    }
+                    if chartSessions.count >= 2 {
+                        paceTrendCard
+                    }
                     recentList
                 }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(minWidth: 460, minHeight: 480)
+        .frame(minWidth: 520, minHeight: 480)
     }
 
     private var header: some View {
@@ -54,13 +65,17 @@ struct StatsView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "chart.bar.xaxis").font(.system(size: 34)).foregroundStyle(.secondary)
-            Text(lm.l(.statsEmpty)).font(.callout).foregroundStyle(.secondary)
+        VStack(spacing: 12) {
+            Image(systemName: "chart.bar.xaxis")
+                .font(.system(size: 38))
+                .foregroundStyle(.secondary.opacity(0.7))
+            Text(lm.l(.statsEmpty))
+                .font(.callout)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 60)
+        .padding(.vertical, 80)
     }
 
     @ViewBuilder
@@ -76,7 +91,7 @@ struct StatsView: View {
                     Divider().frame(height: 36)
                     metric(lm.l(.statsCompletion), "\(Int(s.completion * 100))%")
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             }
         }
     }
@@ -88,7 +103,32 @@ struct StatsView: View {
                 Divider().frame(height: 36)
                 metric(lm.l(.statsTotalTime), TimeFormat.clock(store.totalDuration))
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
+        }
+    }
+
+    private var paceTrendCard: some View {
+        GroupBox(lm.l(.statsTrendTitle)) {
+            Chart {
+                ForEach(Array(chartSessions.enumerated()), id: \.element.id) { idx, session in
+                    BarMark(
+                        x: .value("Session", "#\(idx + 1)"),
+                        y: .value(lm.l(.statsAvgSpeed), max(10, Int(session.avgWordsPerMin)))
+                    )
+                    .foregroundStyle(
+                        session.reachedEnd
+                            ? Color.green.gradient
+                            : Color.accentColor.gradient
+                    )
+                    .cornerRadius(5)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .leading)
+            }
+            .frame(height: 140)
+            .padding(.top, 6)
+            .padding(.horizontal, 4)
         }
     }
 
@@ -98,7 +138,7 @@ struct StatsView: View {
                 ForEach(store.sessions.prefix(30)) { s in
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(s.scriptTitle).font(.subheadline).lineLimit(1)
+                            Text(s.scriptTitle).font(.subheadline.weight(.medium)).lineLimit(1)
                             Text(Self.dateFormatter.string(from: s.startedAt))
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
@@ -112,7 +152,20 @@ struct StatsView: View {
                         if s.reachedEnd {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green).font(.caption)
+                        } else {
+                            Text("\(Int(s.completion * 100))%")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.tertiary)
                         }
+                        Button {
+                            store.delete(id: s.id)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.borderless)
+                        .help(lm.l(.libDelete))
                     }
                     .padding(.vertical, 7)
                     if s.id != store.sessions.prefix(30).last?.id { Divider() }
@@ -142,15 +195,16 @@ final class StatsWindowController: NSWindowController {
     init() {
         let hosting = NSHostingController(rootView: StatsView())
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: 560, height: 560),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered, defer: false
+            backing: .buffered,
+            defer: false
         )
         window.title = L(.winStatsTitle)
         window.contentViewController = hosting
         window.isReleasedWhenClosed = false
-        window.minSize = NSSize(width: 460, height: 480)
-        window.level = NSWindow.Level(Int(NSWindow.Level.screenSaver.rawValue) + 1)
+        window.minSize = NSSize(width: 500, height: 480)
+        window.level = .normal
         window.setFrameAutosaveName("CueflowStatsWindow")
         window.center()
         super.init(window: window)
@@ -163,6 +217,5 @@ final class StatsWindowController: NSWindowController {
         NSApp.activate(ignoringOtherApps: true)
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
-        window?.orderFrontRegardless()
     }
 }

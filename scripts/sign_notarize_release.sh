@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build, Developer ID sign, notarize and staple a distributable CueFlow release.
+# Build, Developer ID sign, notarize and staple a distributable Cueflow release.
 #
 # Prerequisites (one-time setup):
 #   1. A "Developer ID Application" certificate installed in the login keychain
@@ -25,12 +25,12 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:-v1.0.0}"
 DERIVED_DATA_PATH="$ROOT_DIR/build/release"
 OUTPUT_DIR="$ROOT_DIR/dist"
-APP_PATH="$DERIVED_DATA_PATH/Build/Products/Release/CueFlow.app"
+APP_PATH="$DERIVED_DATA_PATH/Build/Products/Release/Cueflow.app"
 STAGING_DIR="$ROOT_DIR/build/dmg-staging"
-OUTPUT_DMG="$OUTPUT_DIR/CueFlow-${VERSION}-macos.dmg"
-VOLUME_NAME="CueFlow"
+OUTPUT_DMG="$OUTPUT_DIR/Cueflow-${VERSION}-macos.dmg"
+VOLUME_NAME="Cueflow"
 ENTITLEMENTS="$ROOT_DIR/Config/Cueflow.entitlements"
-ZIP_PATH="$ROOT_DIR/build/CueFlow-${VERSION}.zip"
+ZIP_PATH="$ROOT_DIR/build/Cueflow-${VERSION}.zip"
 
 # notarytool keychain profile created via `store-credentials` (see header).
 NOTARY_PROFILE="${NOTARY_PROFILE:-cueflow-notary}"
@@ -138,7 +138,7 @@ xcrun stapler validate "$OUTPUT_DMG"
 
 echo "==> Final Gatekeeper assessment"
 spctl -a -t open --context context:primary-signature -vvv "$OUTPUT_DMG" || true
-spctl -a -t exec -vvv "$STAGING_DIR/CueFlow.app" || true
+spctl -a -t exec -vvv "$STAGING_DIR/Cueflow.app" || true
 
 echo ""
 echo "==> DONE"

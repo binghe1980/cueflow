@@ -8,7 +8,6 @@
 import AppKit
 import Combine
 import SwiftUI
-import Sparkle
 
 extension Notification.Name {
     static let cueflowOpenScriptEditor = Notification.Name("CueflowOpenScriptEditor")
@@ -21,22 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 
     private let model = PrompterModel.shared
 
-    /// Sparkle auto-updater. `startingUpdater: true` begins scheduled background
-    /// checks against the appcast feed (SUFeedURL in Info.plist); the menu item
-    /// triggers a manual, user-initiated check.
-    private lazy var updaterController = SPUStandardUpdaterController(
-        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil
-    )
-
     private var statusItem: NSStatusItem?
+    private var statusPopover: NSPopover?
     private var overlayController: OverlayWindowController?
     private var floatingController: FloatingWindowController?
-    private var settingsWindowController: SettingsWindowController?
-    private var scriptEditorWindowController: ScriptEditorWindowController?
-    private var studioWindowController: StudioWindowController?
-    private var voiceFollowWindowController: VoiceFollowWindowController?
-    private var statsWindowController: StatsWindowController?
-    private var summaryWindowController: SessionSummaryWindowController?
     private var cancellables: Set<AnyCancellable> = []
     private var languageObserver: NSObjectProtocol?
     private var editorObserver: NSObjectProtocol?
@@ -68,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         if isFirstRun {
             model.script = L(.defaultScript)
         }
+        // Automatically select Floating Window on Mac mini / non-notch external monitors!
+        model.applyHardwareAdaptiveDisplayMode(screens: NSScreen.currentDescriptors)
 
         overlayController = OverlayWindowController(model: model)
         floatingController = FloatingWindowController(model: model)
@@ -83,7 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         hotkeyManager.registerAll()
         setupStatusBar()
         installEditKeyHandler()
-        _ = updaterController  // instantiate to start Sparkle's scheduled update checks
+        // Start Cloudflare-backed Sparkle updater ~1.5s after launch for automatic update reminders.
+        CueflowUpdater.shared.startAfterLaunch()
 
         languageObserver = NotificationCenter.default.addObserver(
             forName: .appLanguageDidChange, object: nil, queue: .main
@@ -103,17 +93,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             MainActor.assumeIsolated { self?.openScriptStudioWindow() }
         }
 
-        // F6: after a session is recorded, optionally show the summary card.
+        // F6: after a session is recorded, show a screen-share-safe inline summary inside the prompter!
         statsRecordObserver = NotificationCenter.default.addObserver(
             forName: StatsManager.didRecordSession, object: nil, queue: .main
         ) { [weak self] note in
             MainActor.assumeIsolated {
                 guard let self, let session = note.object as? RehearsalSession else { return }
                 guard self.model.statsEnabled, self.model.showSessionSummary else { return }
-                if self.summaryWindowController == nil {
-                    self.summaryWindowController = SessionSummaryWindowController()
-                }
-                self.summaryWindowController?.present(session)
+                self.model.presentInlineSummary(session)
+            }
+        }
+
+        // First-launch interactive welcome guide (Mac mini / Notch adaptive).
+        if isFirstRun && !UserDefaults.standard.bool(forKey: OnboardingWindowController.completedKey) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                OnboardingWindowController.shared.show()
             }
         }
     }
@@ -220,15 +214,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             }
             .store(in: &cancellables)
 
-        // F6 计时器：在自动滚动播放或语音跟随时计时，暂停/停止则暂停计时。
-        Publishers.CombineLatest(model.$isRunning, VoiceFollowController.shared.$isListening)
-            .map { $0 || $1 }
-            .removeDuplicates()
+        // F6 计时器 + 菜单栏动态状态图标：在自动滚动播放或语音跟随时实时更新菜单栏图标状态。
+        Publishers.CombineLatest3(model.$isRunning, VoiceFollowController.shared.$isListening, model.$readingMode)
             .receive(on: RunLoop.main)
-            .sink { active in
+            .sink { [weak self] running, listening, mode in
+                self?.updateStatusBarIcon(isRunning: running, isListening: listening, readingMode: mode)
+                let active = running || listening
                 if active {
                     TimerEngine.shared.resume()
-                    StatsManager.shared.markActivity()   // snapshot the session on first activity
+                    StatsManager.shared.markActivity()
                 } else {
                     TimerEngine.shared.pause()
                 }
@@ -316,7 +310,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                self?.overlayController?.reposition()
+                guard let self else { return }
+                self.model.applyHardwareAdaptiveDisplayMode(screens: NSScreen.currentDescriptors)
+                self.overlayController?.reposition()
+                self.applyWindowConfiguration()
             }
             .store(in: &cancellables)
 
@@ -352,7 +349,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             model.$showSessionSummary.map { _ in () }.eraseToAnyPublisher(),
             model.$gestureControlEnabled.map { _ in () }.eraseToAnyPublisher(),
             model.$miniPrompterEnabled.map { _ in () }.eraseToAnyPublisher(),
-            model.$handsFreeKeysEnabled.map { _ in () }.eraseToAnyPublisher()
+            model.$handsFreeKeysEnabled.map { _ in () }.eraseToAnyPublisher(),
+            model.$userPickedDisplayMode.map { _ in () }.eraseToAnyPublisher(),
+            model.$floatingOpacity.map { _ in () }.eraseToAnyPublisher(),
+            model.$floatingSnapAnchor.map { _ in () }.eraseToAnyPublisher(),
+            model.$mirrorHorizontally.map { _ in () }.eraseToAnyPublisher(),
+            model.$constrainReadingWidth.map { _ in () }.eraseToAnyPublisher()
         ]
         Publishers.MergeMany(saveTriggers)
             .debounce(for: .milliseconds(250), scheduler: RunLoop.main)
@@ -454,7 +456,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         menu.addItem(scripts)
         scriptsSubmenu = scriptsMenu
 
-        let openScriptEditor = NSMenuItem(title: L(.menuScriptEditor), action: #selector(openScriptEditorWindow), keyEquivalent: "")
+        let openScriptEditor = NSMenuItem(title: L(.popOpenWorkspace), action: #selector(openScriptEditorWindow), keyEquivalent: "")
         openScriptEditor.target = self
         menu.addItem(openScriptEditor)
 
@@ -462,19 +464,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         openStudio.target = self
         menu.addItem(openStudio)
 
-        let voiceFollow = NSMenuItem(title: L(.menuVoiceFollowTest), action: #selector(openVoiceFollowTest), keyEquivalent: "")
-        voiceFollow.target = self
-        menu.addItem(voiceFollow)
-
         menu.addItem(.separator())
 
         let stats = NSMenuItem(title: L(.menuStats), action: #selector(openStatsWindow), keyEquivalent: "")
         stats.target = self
         menu.addItem(stats)
 
-        let open = NSMenuItem(title: L(.menuSettings), action: #selector(openMainWindow), keyEquivalent: "")
+        let open = NSMenuItem(title: L(.menuSettings), action: #selector(openMainWindow), keyEquivalent: ",")
         open.target = self
+        open.keyEquivalentModifierMask = [.command]
         menu.addItem(open)
+
+        let guide = NSMenuItem(title: L(.onbOpenGuide), action: #selector(openWelcomeGuide), keyEquivalent: "")
+        guide.target = self
+        menu.addItem(guide)
 
         let checkUpdates = NSMenuItem(title: L(.menuCheckUpdates), action: #selector(checkForUpdates(_:)), keyEquivalent: "")
         checkUpdates.target = self
@@ -492,22 +495,98 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 
     private func setupStatusBar() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let image = NSImage(systemSymbolName: "text.alignleft", accessibilityDescription: "Cueflow") {
-            item.button?.image = image
-        } else {
-            item.button?.title = "随读"
-        }
-        item.button?.toolTip = "随读 Cueflow"
-        item.menu = buildStatusMenu()
+        item.button?.toolTip = "Cueflow"
+        item.button?.target = self
+        item.button?.action = #selector(handleStatusBarClick(_:))
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
+        updateStatusBarIcon(isRunning: model.isRunning,
+                            isListening: VoiceFollowController.shared.isListening,
+                            readingMode: model.readingMode)
+        setupStatusPopover()
+    }
+
+    private func updateStatusBarIcon(isRunning: Bool, isListening: Bool, readingMode: PrompterModel.ReadingMode) {
+        guard let button = statusItem?.button else { return }
+        if isListening {
+            let config = NSImage.SymbolConfiguration(paletteColors: [.systemGreen])
+            if let img = NSImage(systemSymbolName: "waveform.circle.fill", accessibilityDescription: "Cueflow Listening")?.withSymbolConfiguration(config) {
+                img.isTemplate = false
+                button.image = img
+                return
+            }
+        } else if isRunning {
+            if let img = NSImage(systemSymbolName: "play.circle.fill", accessibilityDescription: "Cueflow Playing") {
+                img.isTemplate = true
+                button.image = img
+                return
+            }
+        } else if readingMode == .cue {
+            if let img = NSImage(systemSymbolName: "list.bullet.rectangle", accessibilityDescription: "Cueflow Cards") {
+                img.isTemplate = true
+                button.image = img
+                return
+            }
+        }
+        if let image = NSImage(systemSymbolName: "text.alignleft", accessibilityDescription: "Cueflow") {
+            image.isTemplate = true
+            button.image = image
+        } else {
+            button.title = "Cueflow"
+        }
+    }
+
+    private func setupStatusPopover() {
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.animates = true
+        let root = MenuBarPopoverView(
+            onOpenWorkspace: { [weak self] tab in
+                self?.statusPopover?.performClose(nil)
+                WorkspaceWindowController.shared.show(tab: tab)
+            },
+            onOpenGuide: { [weak self] in
+                self?.statusPopover?.performClose(nil)
+                OnboardingWindowController.shared.show()
+            },
+            onCheckUpdates: { [weak self] in
+                self?.statusPopover?.performClose(nil)
+                self?.checkForUpdates(nil)
+            },
+            onQuit: { [weak self] in
+                self?.quitApp()
+            }
+        )
+        popover.contentViewController = NSHostingController(rootView: root)
+        statusPopover = popover
+    }
+
+    @objc private func handleStatusBarClick(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        let isRightClick = (event?.type == .rightMouseUp) || (event?.modifierFlags.contains(.control) == true)
+        if isRightClick {
+            statusPopover?.performClose(nil)
+            let menu = buildStatusMenu()
+            statusItem?.menu = menu
+            sender.performClick(nil)
+            statusItem?.menu = nil
+            return
+        }
+        if let popover = statusPopover {
+            if popover.isShown {
+                popover.performClose(sender)
+            } else {
+                popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
+                popover.contentViewController?.view.window?.makeKey()
+            }
+        }
     }
 
     private func rebuildStatusMenu() {
-        // Warning items live inside the menu we're about to replace; drop refs.
         shortcutWarningItem = nil
         shortcutWarningDetailItem = nil
         shortcutWarningSeparator = nil
-        statusItem?.menu = buildStatusMenu()
+        setupStatusPopover()
     }
 
     // MARK: - Edit key handler (Cmd+C/V/X/A/Z bypass for menu-bar apps)
@@ -546,7 +625,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     @objc private func decreaseSpeed() { model.adjustSpeed(delta: -PrompterModel.speedStep) }
 
     @objc private func toggleWindowMode() {
-        model.displayMode = (model.displayMode == .notch) ? .floating : .notch
+        model.selectDisplayMode((model.displayMode == .notch) ? .floating : .notch)
     }
 
     @objc private func toggleMiniPrompter() {
@@ -596,57 +675,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     }
 
     @objc private func openMainWindow() {
-        Task { @MainActor in
-            if settingsWindowController == nil {
-                settingsWindowController = SettingsWindowController()
-            }
-            settingsWindowController?.show()
-        }
+        WorkspaceWindowController.shared.show(tab: .settings)
     }
 
     @objc private func openStatsWindow() {
-        Task { @MainActor in
-            if statsWindowController == nil {
-                statsWindowController = StatsWindowController()
-            }
-            statsWindowController?.show()
-        }
+        WorkspaceWindowController.shared.show(tab: .stats)
     }
 
     @objc private func openScriptEditorWindow() {
-        Task { @MainActor in
-            if scriptEditorWindowController == nil {
-                scriptEditorWindowController = ScriptEditorWindowController()
-            }
-            scriptEditorWindowController?.show()
-        }
+        WorkspaceWindowController.shared.show(tab: .scripts)
     }
 
     @objc private func openScriptStudioWindow() {
-        Task { @MainActor in
-            if studioWindowController == nil {
-                studioWindowController = StudioWindowController()
-            }
-            studioWindowController?.show()
-        }
+        WorkspaceWindowController.shared.show(tab: .studio)
     }
 
-    @objc private func openVoiceFollowTest() {
-        Task { @MainActor in
-            if voiceFollowWindowController == nil {
-                voiceFollowWindowController = VoiceFollowWindowController()
-            }
-            voiceFollowWindowController?.show()
-        }
+    @objc private func openWelcomeGuide() {
+        OnboardingWindowController.shared.show()
     }
 
     @objc private func quitApp() {
         NSApp.terminate(nil)
     }
 
-    /// Manual "Check for Updates…" — shows Sparkle's UI (up-to-date / new version).
+    /// Manual "Check for Updates…" — brings app forward and shows Sparkle's UI (up-to-date / new version).
     @objc private func checkForUpdates(_ sender: Any?) {
-        updaterController.checkForUpdates(sender)
+        CueflowUpdater.shared.checkForUpdates()
     }
 
     /// Space toggles play/pause, but only when it's both useful and safe:

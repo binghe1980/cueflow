@@ -5,10 +5,10 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:-v1.0.0}"
 DERIVED_DATA_PATH="$ROOT_DIR/build/release"
 OUTPUT_DIR="$ROOT_DIR/dist"
-APP_PATH="$DERIVED_DATA_PATH/Build/Products/Release/CueFlow.app"
+APP_PATH="$DERIVED_DATA_PATH/Build/Products/Release/Cueflow.app"
 STAGING_DIR="$ROOT_DIR/build/dmg-staging"
-OUTPUT_DMG="$OUTPUT_DIR/CueFlow-${VERSION}-macos.dmg"
-VOLUME_NAME="CueFlow"
+OUTPUT_DMG="$OUTPUT_DIR/Cueflow-${VERSION}-macos.dmg"
+VOLUME_NAME="Cueflow"
 
 echo "==> Building Release app for ${VERSION}"
 xcodebuild \

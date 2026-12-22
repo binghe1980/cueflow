@@ -216,7 +216,7 @@ struct FollowingPrompterView: View {
     var anchorFraction: CGFloat = 0.30
 
     var body: some View {
-        FollowingTextView(text: vf.lines.joined(separator: "\n"),
+        FollowingTextView(text: vf.markupDoc.displayText.isEmpty ? vf.lines.joined(separator: "\n") : vf.markupDoc.displayText,
                           fontSize: fontSize,
                           highlight: vf.displayCharOffset,
                           scrollLead: vf.scrollCharOffset,
@@ -225,7 +225,12 @@ struct FollowingPrompterView: View {
                           reread: vf.rereadRevision,
                           confirmedOffset: vf.readUpToOffset,
                           diagnosticSequence: vf.diagnosticSequence,
-                          recognitionTime: vf.diagnosticRecognitionTime)
+                          recognitionTime: vf.diagnosticRecognitionTime,
+                          emphasisRanges: vf.markupDoc.emphasisRanges,
+                          stageCueRanges: vf.markupDoc.stageCueRanges,
+                          onSeek: { charOffset in
+                              vf.seekToCharacterOffset(charOffset)
+                          })
             .clipped()
     }
 }

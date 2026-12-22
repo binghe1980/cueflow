@@ -12,6 +12,8 @@ enum ScreenSelectionSelfTests {
         assertUserSelectionRespected()
         assertFallsBackToMenuBarWhenNoBuiltIn()
         assertFallsBackToNameHeuristic()
+        assertRecommendsFloatingForMacMiniExternalMonitor()
+        assertRecommendsNotchForNotchedBuiltInMain()
     }
 
     private static func assertBuiltInPreferredByDefault() {
@@ -48,5 +50,21 @@ enum ScreenSelectionSelfTests {
         ]
         let chosen = ScreenSelection.chooseScreenID(selectedScreenID: 0, screens: screens)
         assert(chosen == 8, "Expected built-in name heuristic fallback")
+    }
+
+    private static func assertRecommendsFloatingForMacMiniExternalMonitor() {
+        let screens = [
+            ScreenDescriptor(id: 10, localizedName: "LG UltraFine", isBuiltIn: false, isMenuBarScreen: true, hasHardwareNotch: false)
+        ]
+        let mode = ScreenSelection.recommendedDisplayMode(selectedScreenID: 0, screens: screens)
+        assert(mode == .floating, "Expected floating window mode on Mac mini / non-notch external monitor")
+    }
+
+    private static func assertRecommendsNotchForNotchedBuiltInMain() {
+        let screens = [
+            ScreenDescriptor(id: 20, localizedName: "Liquid Retina XDR", isBuiltIn: true, isMenuBarScreen: true, hasHardwareNotch: true)
+        ]
+        let mode = ScreenSelection.recommendedDisplayMode(selectedScreenID: 0, screens: screens)
+        assert(mode == .notch, "Expected notch mode when main screen has hardware notch")
     }
 }

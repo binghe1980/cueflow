@@ -14,6 +14,7 @@
 import SwiftUI
 import AppKit
 import CoreGraphics
+import ServiceManagement
 
 // MARK: - Category model
 
@@ -220,26 +221,26 @@ struct SCRow<C: View>: View {
 struct GeneralSettingsView: View {
     @ObservedObject private var model = PrompterModel.shared
     @ObservedObject private var lm = LocalizationManager.shared
+    @ObservedObject private var updater = CueflowUpdater.shared
+    @State private var launchAtLogin: Bool = (SMAppService.mainApp.status == .enabled)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SCHeader(title: lm.l(.catGeneral), subtitle: lm.l(.setSubtitle))
 
-            SCCard(title: lm.l(.secLanguage)) {
-                SCRow(title: lm.l(.fieldLanguage)) {
-                    Picker("", selection: $lm.language) {
-                        ForEach(AppLanguage.allCases) { lang in
-                            Text(lang.displayName).tag(lang)
-                        }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 260)
-                }
-            }
-
             SCCard(title: lm.l(.secWindow)) {
-                DisplayModeCards(selection: $model.displayMode)
+                DisplayModeCards(selection: Binding(
+                    get: { model.displayMode },
+                    set: { model.selectDisplayMode($0) }
+                ))
+                if model.displayMode == .floating {
+                    HStack(spacing: 8) {
+                        Button(lm.l(.floatSnapTopCenter)) { model.snapFloatingWindow(to: .topCenter) }
+                        Button(lm.l(.floatSnapTopLeft)) { model.snapFloatingWindow(to: .topLeft) }
+                        Button(lm.l(.floatSnapTopRight)) { model.snapFloatingWindow(to: .topRight) }
+                    }
+                    .controlSize(.small)
+                }
                 Toggle(lm.l(.toggleAdaptiveFont), isOn: $model.adaptiveFontSize)
             }
 
@@ -255,6 +256,65 @@ struct GeneralSettingsView: View {
                     .pickerStyle(.menu)
                     .frame(maxWidth: 280)
                 }
+            }
+
+            SCCard(title: lm.l(.secLanguage)) {
+                SCRow(title: lm.l(.fieldLanguage)) {
+                    Picker("", selection: $lm.language) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 260)
+                }
+            }
+
+            SCCard(title: lm.l(.secLaunchAtLogin)) {
+                Toggle(lm.l(.toggleLaunchAtLogin), isOn: Binding(
+                    get: { launchAtLogin },
+                    set: { enable in
+                        do {
+                            if enable {
+                                try SMAppService.mainApp.register()
+                            } else {
+                                try SMAppService.mainApp.unregister()
+                            }
+                            launchAtLogin = (SMAppService.mainApp.status == .enabled)
+                        } catch {
+                            launchAtLogin = (SMAppService.mainApp.status == .enabled)
+                        }
+                    }
+                ))
+            }
+
+            SCCard(title: lm.l(.secSoftwareUpdate)) {
+                HStack {
+                    Text(lm.l(.fieldCurrentVersion))
+                        .frame(width: scLabelWidth, alignment: .leading)
+                    Text("Cueflow \(updater.currentVersionDescription)")
+                        .font(.callout.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    if let newVer = updater.availableUpdateVersion {
+                        Text(lm.l(.updateAvailableBanner, newVer))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.green)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(Color.green.opacity(0.14), in: Capsule())
+                    }
+                    Spacer()
+                    Button {
+                        updater.checkForUpdates()
+                    } label: {
+                        Label(lm.l(.btnCheckUpdatesNow), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                Toggle(lm.l(.toggleAutoCheckUpdates), isOn: Binding(
+                    get: { updater.automaticallyChecksForUpdates },
+                    set: { updater.setAutomaticallyChecksForUpdates($0) }
+                ))
             }
         }
     }
@@ -276,7 +336,7 @@ struct PromptingSettingsView: View {
             SCHeader(title: lm.l(.catPrompting), subtitle: lm.l(.setSubtitle))
 
             SCCard(title: lm.l(.secPlayback)) {
-                SCSliderRow(title: lm.l(.fieldSpeed), valueText: "\(Int(model.speedPointsPerSecond))") {
+                SCSliderRow(title: lm.l(.fieldSpeed), valueText: lm.l(.speedUPMFormat, model.currentEstimatedUnitsPerMinute)) {
                     Slider(value: $model.speedPointsPerSecond, in: 10...300, step: 5)
                 }
                 Toggle(lm.l(.toggleSpacePause), isOn: $model.spacePauseEnabled)
@@ -348,14 +408,46 @@ struct AppearanceSettingsView: View {
             }
 
             SCCard(title: lm.l(.secAppearance)) {
-                SCSliderRow(title: lm.l(.fieldFontSize), valueText: "\(Int(model.fontSize))") {
-                    Slider(value: $model.fontSize, in: 12...40, step: 1)
+                SCSliderRow(title: lm.l(.fieldFontSize), valueText: "\(Int(model.fontSize))pt") {
+                    Slider(value: $model.fontSize, in: 12...48, step: 1)
                 }
-                SCSliderRow(title: lm.l(.fieldOverlayWidth), valueText: "\(Int(model.overlayWidth))") {
-                    Slider(value: $model.overlayWidth, in: 400...1200, step: 10)
+                if model.displayMode == .floating {
+                    SCSliderRow(title: lm.l(.floatOpacity), valueText: "\(Int((model.floatingOpacity * 100).rounded()))%") {
+                        Slider(value: $model.floatingOpacity, in: 0.45...1.0, step: 0.02)
+                    }
+                    SCSliderRow(title: lm.l(.fieldOverlayWidth), valueText: "\(Int(model.floatingWidth))") {
+                        Slider(value: $model.floatingWidth, in: 340...1400, step: 10)
+                    }
+                    HStack(spacing: 8) {
+                        Button(lm.l(.widthPresetNarrow)) { model.floatingWidth = 440; model.snapFloatingWindow(to: .topCenter) }
+                        Button(lm.l(.widthPresetStandard)) { model.floatingWidth = 640; model.snapFloatingWindow(to: .topCenter) }
+                        Button(lm.l(.widthPresetWide)) { model.floatingWidth = 840; model.snapFloatingWindow(to: .topCenter) }
+                    }
+                    .controlSize(.small)
+                    SCSliderRow(title: lm.l(.fieldOverlayHeight), valueText: "\(Int(model.floatingHeight))") {
+                        Slider(value: $model.floatingHeight, in: 140...600, step: 10)
+                    }
+                } else {
+                    SCSliderRow(title: lm.l(.fieldOverlayWidth), valueText: "\(Int(model.overlayWidth))") {
+                        Slider(value: $model.overlayWidth, in: 400...1200, step: 10)
+                    }
+                    SCSliderRow(title: lm.l(.fieldOverlayHeight), valueText: "\(Int(model.overlayHeight))") {
+                        Slider(value: $model.overlayHeight, in: 120...300, step: 2)
+                    }
                 }
-                SCSliderRow(title: lm.l(.fieldOverlayHeight), valueText: "\(Int(model.overlayHeight))") {
-                    Slider(value: $model.overlayHeight, in: 120...300, step: 2)
+                Divider()
+                Toggle(lm.l(.toggleConstrainWidth), isOn: $model.constrainReadingWidth)
+                Text(lm.l(.constrainWidthHint)).font(.footnote).foregroundStyle(.secondary)
+                Toggle(lm.l(.toggleMirrorMode), isOn: $model.mirrorHorizontally)
+                HStack {
+                    Text(lm.l(.mirrorModeHint)).font(.footnote).foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        CameraCalibrationWindowController.shared.show()
+                    } label: {
+                        Label(lm.l(.camCalibMenu), systemImage: "viewfinder")
+                    }
+                    .controlSize(.small)
                 }
             }
 

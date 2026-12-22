@@ -47,6 +47,38 @@ enum LK: String {
     case ovPasteScript, ovClearScript, ovDecreaseSpeed, ovIncreaseSpeed, ovQuit
     case ovVoiceStart, ovVoiceStop, ovEditScript
     case ovCueStart, ovCueStop
+    case ovHideWindow, ovResetTop
+    case modeScrollShort, modeVoiceShort, modeCueShort, modeMiniShort
+    case speedUPMFormat
+    case floatSnapTopCenter, floatSnapTopLeft, floatSnapTopRight, floatOpacity
+    case emptyActionPaste, emptyActionWorkspace, emptyActionAI
+    case vfBadgeOnDevice, vfBadgeLocalWhisper, vfBadgeCloudWarn
+    case vfActionUseLocalWhisper, vfActionOpenDictation, vfActionOpenPrivacy
+    case summaryInlineFormat
+
+    // Workspace & enhanced editor + menu popover + onboarding
+    case wsWindowTitle, wsNavScripts, wsNavStudio, wsNavStats, wsNavSettings
+    case edSmartBreak, edSmartBreakHelp, edPreviewCards, edEditRaw
+    case edInsertSection, edInsertMust, edInsertOptional, edInsertBudget
+    case edActiveInPrompter, edWordsCountFormat, edCardsCountFormat
+    case popOpenWorkspace, popShowPrompter, popHidePrompter, popWindowForm, popPrompterMode
+    case onbTitle, onbSubtitle, onbStep1Title, onbStep1MacMiniDesc, onbStep1NotchDesc
+    case onbStep2Title, onbStep2Desc, onbTestMicBtn, onbMicReady
+    case onbStep3Title, onbStep3Desc, onbFinishBtn, onbOpenGuide
+    case secLaunchAtLogin, toggleLaunchAtLogin
+    // Polish round: responsive bar, camera eye calibration, mirror, width presets, editor safety & chart
+    case opacityPreset100, opacityPreset88, opacityPreset72, opacityPreset55
+    case widthPresetNarrow, widthPresetStandard, widthPresetWide
+    case toggleConstrainWidth, constrainWidthHint, toggleMirrorMode, mirrorModeHint
+    case camCalibMenu, camCalibTitle, camCalibHint, camCalibNoCam, camCalibClose
+    case edInsertEmphasis, edInsertStageCue, edPaperWidthToggle, edPaperWidthHelp
+    case edSnippetSection, edSnippetMust, edSnippetOptional, edSnippetEmphasis, edSnippetStageCue
+    case libPin, libUnpin, libDuplicate, libCopySuffix
+    case libDeleteConfirmTitle, libDeleteConfirmMsg
+    case statsTrendTitle, vfClickToSeekHint, popSnapTopCenterShort
+    // Software Update UI (Cloudflare auto-update + manual check)
+    case secSoftwareUpdate, fieldCurrentVersion, toggleAutoCheckUpdates, btnCheckUpdatesNow
+    case updateAvailableBanner, updateInstallNow, popCheckUpdatesShort
 
     // Scrolling empty/ready states + default script
     case scrollEmpty, scrollReady, defaultScript
@@ -210,7 +242,7 @@ extension LocalizationManager {
         .menuScriptEditor: [.zhHans: "脚本编辑器…", .en: "Script Editor…"],
         .menuSettings: [.zhHans: "设置…", .en: "Settings…"],
         .menuCheckUpdates: [.zhHans: "检查更新…", .en: "Check for Updates…"],
-        .menuQuit: [.zhHans: "退出 随读", .en: "Quit Cueflow"],
+        .menuQuit: [.zhHans: "退出 Cueflow", .en: "Quit Cueflow"],
         .menuShortcutUnavailableOne: [.zhHans: "快捷键不可用：%@（被其他应用占用）", .en: "Shortcut unavailable: %@ (in use by another app)"],
         .menuShortcutsUnavailableN: [.zhHans: "有快捷键不可用（%d 个）", .en: "Shortcuts unavailable (%d)"],
         .menuInUseByOther: [.zhHans: "被其他应用占用：%@", .en: "In use by another app: %@"],
@@ -234,15 +266,115 @@ extension LocalizationManager {
         .ovClearScript: [.zhHans: "清空脚本", .en: "Clear script"],
         .ovDecreaseSpeed: [.zhHans: "减速", .en: "Decrease speed"],
         .ovIncreaseSpeed: [.zhHans: "加速", .en: "Increase speed"],
-        .ovQuit: [.zhHans: "退出 随读", .en: "Quit Cueflow"],
+        .ovQuit: [.zhHans: "退出 Cueflow", .en: "Quit Cueflow"],
         .ovVoiceStart: [.zhHans: "语音跟随（中文）", .en: "Voice follow (Chinese)"],
         .ovVoiceStop: [.zhHans: "停止语音跟随", .en: "Stop voice follow"],
         .ovCueStart: [.zhHans: "进入随讲（提纲卡）", .en: "Enter cue mode (outline cards)"],
         .ovCueStop: [.zhHans: "退出随讲", .en: "Exit cue mode"],
-        .ovEditScript: [.zhHans: "编辑稿件", .en: "Edit script"],
+        .ovEditScript: [.zhHans: "打开工作台编辑稿件", .en: "Open Workspace to edit script"],
+        .ovHideWindow: [.zhHans: "隐藏提词窗 (⌥⌘O)", .en: "Hide prompter (⌥⌘O)"],
+        .ovResetTop: [.zhHans: "回到开头 (⌥⌘R)", .en: "Back to top (⌥⌘R)"],
+        .modeScrollShort: [.zhHans: "匀速", .en: "Scroll"],
+        .modeVoiceShort: [.zhHans: "跟读", .en: "Voice"],
+        .modeCueShort: [.zhHans: "随讲", .en: "Cards"],
+        .modeMiniShort: [.zhHans: "单行", .en: "Mini"],
+        .speedUPMFormat: [.zhHans: "%d字/分", .en: "%d wpm"],
+        .floatSnapTopCenter: [.zhHans: "磁吸：顶部摄像头居中", .en: "Snap: Top Center (Webcam)"],
+        .floatSnapTopLeft: [.zhHans: "磁吸：顶部左侧", .en: "Snap: Top Left"],
+        .floatSnapTopRight: [.zhHans: "磁吸：顶部右侧", .en: "Snap: Top Right"],
+        .floatOpacity: [.zhHans: "浮窗背景不透明度", .en: "Floating window opacity"],
+        .emptyActionPaste: [.zhHans: "粘贴剪贴板", .en: "Paste Clipboard"],
+        .emptyActionWorkspace: [.zhHans: "写稿 / 脚本库", .en: "Write / Library"],
+        .emptyActionAI: [.zhHans: "AI 生成稿件", .en: "AI Script"],
+        .vfBadgeOnDevice: [.zhHans: "本机极速跟随", .en: "On-device fast"],
+        .vfBadgeLocalWhisper: [.zhHans: "本地离线混读", .en: "Local offline"],
+        .vfBadgeCloudWarn: [.zhHans: "云端识别（延迟较高）", .en: "Cloud ASR (higher lag)"],
+        .vfActionUseLocalWhisper: [.zhHans: "切本地离线引擎", .en: "Use Local Engine"],
+        .vfActionOpenDictation: [.zhHans: "开启系统听写", .en: "Enable Dictation"],
+        .vfActionOpenPrivacy: [.zhHans: "开启麦克风权限", .en: "Grant Mic Access"],
+        .summaryInlineFormat: [.zhHans: "完成练习 · 用时 %@ · %d 字 · %d 字/分", .en: "Done · %@ · %d words · %d wpm"],
+
+        // MARK: Workspace, Smart Editor, Popover & Onboarding
+        .wsWindowTitle: [.zhHans: "Cueflow · 工作台", .en: "Cueflow · Workspace"],
+        .wsNavScripts: [.zhHans: "我的脚本", .en: "Scripts"],
+        .wsNavStudio: [.zhHans: "AI 脚本工坊", .en: "AI Studio"],
+        .wsNavStats: [.zhHans: "排练记录", .en: "Stats"],
+        .wsNavSettings: [.zhHans: "偏好设置", .en: "Settings"],
+        .edSmartBreak: [.zhHans: "智能口播断句", .en: "Breath Lines"],
+        .edSmartBreakHelp: [.zhHans: "按呼吸气口与标点将长段落自动拆成易读短句（可 ⌘Z 撤销）", .en: "Split long paragraphs into natural breath-length lines (⌘Z to undo)"],
+        .edPreviewCards: [.zhHans: "卡片预览", .en: "Card Preview"],
+        .edEditRaw: [.zhHans: "编辑文稿", .en: "Edit Text"],
+        .edInsertSection: [.zhHans: "+ 章节卡", .en: "+ Section"],
+        .edInsertMust: [.zhHans: "+ 必讲点", .en: "+ Must-Say"],
+        .edInsertOptional: [.zhHans: "+ 选讲素材", .en: "+ Optional"],
+        .edInsertBudget: [.zhHans: "+ 时长[1:00]", .en: "+ [1:00]"],
+        .edActiveInPrompter: [.zhHans: "当前提词中", .en: "Active on screen"],
+        .edWordsCountFormat: [.zhHans: "%d 字", .en: "%d words"],
+        .edCardsCountFormat: [.zhHans: "%d 张提纲卡", .en: "%d cards"],
+        .popOpenWorkspace: [.zhHans: "打开 Cueflow 工作台…", .en: "Open Cueflow Workspace…"],
+        .popShowPrompter: [.zhHans: "显示提词窗", .en: "Show Prompter"],
+        .popHidePrompter: [.zhHans: "隐藏提词窗", .en: "Hide Prompter"],
+        .popWindowForm: [.zhHans: "窗口形态", .en: "Window Mode"],
+        .popPrompterMode: [.zhHans: "提词模式", .en: "Read Mode"],
+        .onbTitle: [.zhHans: "欢迎使用 Cueflow", .en: "Welcome to Cueflow"],
+        .onbSubtitle: [.zhHans: "看着摄像头自然口播 —— 你读到哪，提词就跟到哪。", .en: "Speak naturally to the camera — the script follows your voice."],
+        .onbStep1Title: [.zhHans: "1. 已为你匹配最佳窗口形态", .en: "1. Matched to Your Display"],
+        .onbStep1MacMiniDesc: [.zhHans: "检测到无刘海显示器（如 Mac mini / 外接屏），已自动启用「自由悬浮窗」并停靠在屏幕顶部摄像头下方，可随时拖拽、缩放与调透明度。", .en: "Non-notch display detected (Mac mini / external monitor). Floating window mode is active at the top camera zone — drag, resize, or adjust opacity anytime."],
+        .onbStep1NotchDesc: [.zhHans: "检测到内置刘海屏，已启用「顶部刘海融合」；连接外接显示器时也可一键切为「自由悬浮窗」。", .en: "Built-in notch display detected. Notch mode is active; you can switch to Floating Window anytime for external monitors or video calls."],
+        .onbStep2Title: [.zhHans: "2. 低延迟口播语音跟随", .en: "2. Low-Latency Voice Follow"],
+        .onbStep2Desc: [.zhHans: "点击提词窗上的「跟读」即可语音跟读。建议开启麦克风权限；开启 macOS「键盘 → 听写」或选择内置离线模型可获得极速本机响应。", .en: "Pick “Voice” on the prompter to follow your speech. Grant microphone access; enable macOS Dictation or use the bundled local model for instant response."],
+        .onbTestMicBtn: [.zhHans: "授权麦克风与语音识别", .en: "Authorize Mic & Speech"],
+        .onbMicReady: [.zhHans: "权限已就绪", .en: "Permissions Ready"],
+        .onbStep3Title: [.zhHans: "3. 记住两个顺手热键", .en: "3. Two Handy Shortcuts"],
+        .onbStep3Desc: [.zhHans: "⌥⌘P 开始 / 暂停滚动   ·   ⌥⌘O 随时显示 / 隐藏提词窗\n录制时鼠标移开，顶部按钮会自动隐去，把视线完全留给台词；屏幕共享时默认对观众隐身。", .en: "⌥⌘P Start / Pause   ·   ⌥⌘O Show / Hide Prompter\nMove the pointer away while reading to auto-hide controls. Hidden from screen sharing by default."],
+        .onbFinishBtn: [.zhHans: "开始使用 Cueflow", .en: "Start Using Cueflow"],
+        .onbOpenGuide: [.zhHans: "新手引导…", .en: "Welcome Guide…"],
+        .secLaunchAtLogin: [.zhHans: "启动", .en: "Startup"],
+        .toggleLaunchAtLogin: [.zhHans: "登录 macOS 时自动启动 Cueflow", .en: "Launch Cueflow at login"],
+        .opacityPreset100: [.zhHans: "100% 纯黑不透明", .en: "100% Opaque"],
+        .opacityPreset88: [.zhHans: "88% 标准暗透", .en: "88% Standard Dark"],
+        .opacityPreset72: [.zhHans: "72% 轻透悬浮", .en: "72% Translucent"],
+        .opacityPreset55: [.zhHans: "55% 高透参考", .en: "55% See-Through"],
+        .widthPresetNarrow: [.zhHans: "窄幅防扫视 (440pt · 推荐直视镜头)", .en: "Narrow Anti-Eye-Scan (440pt · Recommended)"],
+        .widthPresetStandard: [.zhHans: "标准宽幅 (640pt)", .en: "Standard Width (640pt)"],
+        .widthPresetWide: [.zhHans: "宽屏大字 (840pt)", .en: "Wide Display (840pt)"],
+        .toggleConstrainWidth: [.zhHans: "文字居中防扫视限宽（每行约 14~16 字）", .en: "Center & cap line length (~15 words/chars) to prevent eye scanning"],
+        .constrainWidthHint: [.zhHans: "开启后即使拉宽窗口，台词也保持在摄像头正下方的黄金窄视场角内，录视频看不出眼球左右摆动。", .en: "Keeps script lines within a tight central column beneath your webcam so viewers never notice horizontal eye movement."],
+        .toggleMirrorMode: [.zhHans: "水平镜像翻转（分光提词镜专用）", .en: "Horizontal mirror flip (for optical beam-splitter glass)"],
+        .mirrorModeHint: [.zhHans: "配合桌面物理分光提词器反射玻璃时开启。", .en: "Enable when reflecting your display onto physical teleprompter beam-splitter glass."],
+        .camCalibMenu: [.zhHans: "摄像头眼神校准预览…", .en: "Webcam Eye-Line Calibration…"],
+        .camCalibTitle: [.zhHans: "Cueflow · 眼神与视线校准", .en: "Cueflow · Eye-Contact Calibration"],
+        .camCalibHint: [.zhHans: "看着上方的提词窗试读两句，同时用余光观察画面里自己的眼神是否自然平视。窄窗口 + 靠近摄像头位置最不容易看出读稿（本预览仅本机实时显示，绝不录像）。", .en: "Read two lines from the prompter above and check whether your gaze looks natural. A narrower column right below your webcam gives the best eye contact (live local preview only, never recorded)."],
+        .camCalibNoCam: [.zhHans: "未检测到可用摄像头或尚未授予摄像头权限。", .en: "No camera available or camera permission not granted."],
+        .camCalibClose: [.zhHans: "完成校准", .en: "Done"],
+        .edInsertEmphasis: [.zhHans: "★ 重点词", .en: "★ Emphasis"],
+        .edInsertStageCue: [.zhHans: "⏸ 动作/停顿", .en: "⏸ Stage Cue"],
+        .edPaperWidthToggle: [.zhHans: "模拟上屏行宽", .en: "Match Prompter Width"],
+        .edPaperWidthHelp: [.zhHans: "按提词窗每行实际字数居中显示稿纸，写稿折行与上屏一致", .en: "Center editor column to match actual prompter line wrapping"],
+        .edSnippetSection: [.zhHans: "\n## 新章节要点 [1:00]\n", .en: "\n## New Section [1:00]\n"],
+        .edSnippetMust: [.zhHans: "> 核心必讲数据 / 观点\n", .en: "> Key point / data to cover\n"],
+        .edSnippetOptional: [.zhHans: ">? 选讲案例（时间充裕再展开）\n", .en: ">? Optional story if time permits\n"],
+        .edSnippetEmphasis: [.zhHans: "**重点强调**", .en: "**key phrase**"],
+        .edSnippetStageCue: [.zhHans: "【停顿 2 秒 · 微笑看镜头】", .en: "【Pause 2s · smile at camera】"],
+        .libPin: [.zhHans: "置顶脚本", .en: "Pin to Top"],
+        .libUnpin: [.zhHans: "取消置顶", .en: "Unpin"],
+        .libDuplicate: [.zhHans: "复制副本", .en: "Duplicate"],
+        .libCopySuffix: [.zhHans: "副本", .en: "Copy"],
+        .libDeleteConfirmTitle: [.zhHans: "确定删除这篇脚本吗？", .en: "Delete this script?"],
+        .libDeleteConfirmMsg: [.zhHans: "删除后无法恢复。若想保留备份可先「复制副本」或「导出」。", .en: "This action cannot be undone. Duplicate or export first if you want a backup."],
+        .statsTrendTitle: [.zhHans: "近期语速走势（字/分）", .en: "Recent Speaking Pace (WPM)"],
+        .vfClickToSeekHint: [.zhHans: "单击任意句从该处跟读", .en: "Click any line to read from there"],
+        .popSnapTopCenterShort: [.zhHans: "顶部居中磁吸", .en: "Snap Top Center"],
+        .secSoftwareUpdate: [.zhHans: "软件更新", .en: "Software Update"],
+        .fieldCurrentVersion: [.zhHans: "当前版本", .en: "Current version"],
+        .toggleAutoCheckUpdates: [.zhHans: "启动时自动检查新版本并弹出更新提醒", .en: "Automatically check for updates and notify on launch"],
+        .btnCheckUpdatesNow: [.zhHans: "立即在线检查更新…", .en: "Check for Updates Online…"],
+        .updateAvailableBanner: [.zhHans: "发现新版本 v%@", .en: "New version v%@ available"],
+        .updateInstallNow: [.zhHans: "立即更新", .en: "Update Now"],
+        .popCheckUpdatesShort: [.zhHans: "检查更新", .en: "Updates"],
 
         // MARK: Scrolling states
-        .scrollEmpty: [.zhHans: "还没有脚本。\n打开设置粘贴你的脚本即可开始。", .en: "No script yet.\nOpen Settings and paste your script to begin."],
+        .scrollEmpty: [.zhHans: "还没有提词稿件", .en: "No script loaded yet"],
         .scrollReady: [.zhHans: "准备就绪。\n按“开始”进入倒计时。", .en: "Ready to prompt.\nPress Start to begin countdown."],
         .defaultScript: [
             .zhHans: "在这里粘贴你的稿件。\n\n提示：用菜单栏图标或快捷键开始/暂停、重置滚动。",
@@ -270,8 +402,8 @@ extension LocalizationManager {
         .fieldOverlayHeight: [.zhHans: "窗口高度", .en: "Overlay height"],
         .secWindow: [.zhHans: "窗口形态", .en: "Window"],
         .fieldDisplayMode: [.zhHans: "显示形态", .en: "Display mode"],
-        .displayModeNotch: [.zhHans: "刘海", .en: "Notch"],
-        .displayModeFloating: [.zhHans: "独立窗口", .en: "Floating window"],
+        .displayModeNotch: [.zhHans: "顶部刘海融合", .en: "Notch overlay"],
+        .displayModeFloating: [.zhHans: "自由悬浮窗（推荐外接屏 / Mac mini）", .en: "Floating window (Mac mini / external)"],
         .toggleAdaptiveFont: [.zhHans: "字号随窗口自适应", .en: "Auto-fit font to window size"],
         .secDisplay: [.zhHans: "显示", .en: "Display"],
         .fieldShowOverlayOn: [.zhHans: "在此屏幕显示", .en: "Show overlay on"],
@@ -290,8 +422,8 @@ extension LocalizationManager {
         .scDecreaseSpeed: [.zhHans: "减速", .en: "Decrease speed"],
 
         // MARK: Window titles
-        .winSettingsTitle: [.zhHans: "随读 · 设置", .en: "Cueflow Settings"],
-        .winScriptEditorTitle: [.zhHans: "随读 · 脚本编辑器", .en: "Cueflow Script Editor"],
+        .winSettingsTitle: [.zhHans: "Cueflow · 设置", .en: "Cueflow Settings"],
+        .winScriptEditorTitle: [.zhHans: "Cueflow · 脚本编辑器", .en: "Cueflow Script Editor"],
 
         // MARK: Script editor
         .edImport: [.zhHans: "导入…", .en: "Import..."],
@@ -303,7 +435,7 @@ extension LocalizationManager {
 
         // MARK: File panels
         .panelImport: [.zhHans: "导入", .en: "Import"],
-        .panelImportMsg: [.zhHans: "选择一个脚本文件，随读会尝试从常见文档格式中提取文本。", .en: "Choose a script file. Cueflow will try to extract text from common document formats."],
+        .panelImportMsg: [.zhHans: "选择一个脚本文件，Cueflow 会尝试从常见文档格式中提取文本。", .en: "Choose a script file. Cueflow will try to extract text from common document formats."],
         .panelExport: [.zhHans: "导出", .en: "Export"],
         .panelExportMsg: [.zhHans: "导出为 TXT、MD、RTF、DOCX 或 ODT。", .en: "Export as TXT, MD, RTF, DOCX, or ODT."],
 
@@ -322,7 +454,7 @@ extension LocalizationManager {
 
         // MARK: Voice follow (F3 beta)
         .menuVoiceFollowTest: [.zhHans: "语音跟随（测试）…", .en: "Voice Follow (Beta)…"],
-        .vfWindowTitle: [.zhHans: "随读 · 语音跟随（测试）", .en: "Cueflow · Voice Follow (Beta)"],
+        .vfWindowTitle: [.zhHans: "Cueflow · 语音跟随", .en: "Cueflow · Voice Follow"],
         .vfStart: [.zhHans: "开始聆听", .en: "Start listening"],
         .vfStop: [.zhHans: "停止", .en: "Stop"],
         .vfLanguage: [.zhHans: "识别语言", .en: "Language"],
@@ -423,7 +555,7 @@ extension LocalizationManager {
             .en: "Cue syntax:  ## title  ·  > must-say  ·  >? optional  ·  [2:00] budget  (needs ## to use cue mode)"
         ],
         .badgeCue: [.zhHans: "随讲", .en: "Cue"],
-        .badgeRead: [.zhHans: "随读", .en: "Read"],
+        .badgeRead: [.zhHans: "口播", .en: "Read"],
 
         // MARK: F5 空格暂停
         .toggleSpacePause: [.zhHans: "用空格暂停 / 继续（播放自动滚动时）", .en: "Space to pause / resume (while auto-scroll plays)"],
@@ -476,7 +608,7 @@ extension LocalizationManager {
 
         // MARK: F6 排练统计
         .menuStats: [.zhHans: "排练统计…", .en: "Rehearsal Stats…"],
-        .winStatsTitle: [.zhHans: "随读 · 排练统计", .en: "Cueflow · Rehearsal Stats"],
+        .winStatsTitle: [.zhHans: "Cueflow · 排练统计", .en: "Cueflow · Rehearsal Stats"],
         .statsTitle: [.zhHans: "排练统计", .en: "Rehearsal Stats"],
         .statsSubtitle: [.zhHans: "你的练习记录都保存在本机，不会上传。", .en: "Your practice records stay on this Mac and are never uploaded."],
         .statsThisSession: [.zhHans: "最近一次", .en: "Latest session"],
@@ -508,13 +640,13 @@ extension LocalizationManager {
             .en: "Hover the overlay: in normal mode swipe sideways to change speed, vertically to scroll; in cue mode swipe sideways to change point, vertically to browse materials."
         ],
 
-        // MARK: F8 留海迷你提词
+        // MARK: F8 单行迷你提词
         .menuMiniPrompter: [.zhHans: "迷你提词（单行）", .en: "Mini Prompter (single line)"],
         .secMini: [.zhHans: "迷你提词", .en: "Mini prompter"],
-        .toggleMiniPrompter: [.zhHans: "留海单行迷你提词", .en: "Single-line mini prompter in the notch"],
+        .toggleMiniPrompter: [.zhHans: "启用单行迷你提词", .en: "Enable single-line mini prompter"],
         .miniHint: [
-            .zhHans: "开启后留海缩成一行、只放大显示当前句，按开始后随速度自动逐句；长句横向滚动读完。语音/随讲模式下不生效。",
-            .en: "Collapses the notch to one line showing the current sentence, auto-advancing by speed after Start; long sentences pan horizontally. Inactive in voice / cue mode."
+            .zhHans: "开启后提词窗缩成一行、只放大显示当前句，按开始后随速度自动逐句；长句横向滚动读完。语音跟读/随讲模式下不生效。",
+            .en: "Collapses the prompter to one line showing the current sentence, auto-advancing by speed after Start; long sentences pan horizontally. Inactive in voice / cue mode."
         ],
 
         // MARK: 免提裸键
@@ -565,8 +697,8 @@ extension LocalizationManager {
         .stuThinking: [.zhHans: "AI 正在深度思考，长稿可能需要一两分钟…", .en: "Thinking deeply — longer scripts may take a minute or two…"],
         .stuPrivacyTitle: [.zhHans: "云端生成说明", .en: "About Cloud Generation"],
         .stuPrivacyMsg: [
-            .zhHans: "点击生成后，你填写的内容会通过 CueFlow 云端网关发送给大模型服务，仅用于产出这篇脚本；我们不存储你的内容。",
-            .en: "When you generate, the fields you filled in are sent through the CueFlow gateway to the language-model service, solely to produce this script. We do not store your content."
+            .zhHans: "点击生成后，你填写的内容会通过 Cueflow 云端网关发送给大模型服务，仅用于产出这篇脚本；我们不存储你的内容。",
+            .en: "When you generate, the fields you filled in are sent through the Cueflow gateway to the language-model service, solely to produce this script. We do not store your content."
         ],
         .stuPrivacyOK: [.zhHans: "知道了，继续生成", .en: "Got it, generate"],
         .stuCancel: [.zhHans: "取消", .en: "Cancel"],

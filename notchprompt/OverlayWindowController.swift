@@ -122,13 +122,23 @@ final class OverlayWindowController {
     func reposition() {
         guard let screen = targetScreen() ?? NSScreen.main ?? NSScreen.screens.first else { return }
 
+        let safeTop = Double(max(0, screen.safeAreaInsets.top))
+        if abs(model.activeNotchSafeTopInset - safeTop) > 0.5 {
+            model.activeNotchSafeTopInset = safeTop
+        }
+
         let width = CGFloat(model.overlayWidth)
         // Grow the notch while voice-following (or in 随讲/cue mode) for read-ahead room.
+        let voiceActive = VoiceFollowController.shared.isListening
+        let cueActive = model.readingMode == .cue
+        let miniActive = model.miniPrompterEnabled && !cueActive && !voiceActive
         let desiredHeight = NotchLayout.height(base: model.overlayHeight,
-                                               voiceActive: VoiceFollowController.shared.isListening,
+                                               voiceActive: voiceActive,
                                                voiceHeight: model.voiceFollowNotchHeight,
-                                               cueActive: model.readingMode == .cue,
-                                               cueHeight: model.cueNotchHeight)
+                                               cueActive: cueActive,
+                                               cueHeight: model.cueNotchHeight,
+                                               miniActive: miniActive,
+                                               miniFontSize: model.fontSize)
 
         let x = (screen.frame.midX - (width / 2)).rounded()
 
@@ -187,15 +197,7 @@ final class OverlayWindowController {
 
     private func targetScreen() -> NSScreen? {
         let screens = NSScreen.screens
-        let descriptors = screens.compactMap { screen -> ScreenDescriptor? in
-            guard let id = displayID(for: screen) else { return nil }
-            return ScreenDescriptor(
-                id: id,
-                localizedName: screen.localizedName,
-                isBuiltIn: CGDisplayIsBuiltin(id) != 0,
-                isMenuBarScreen: id == CGMainDisplayID()
-            )
-        }
+        let descriptors = NSScreen.currentDescriptors
 
         guard let targetID = ScreenSelection.chooseScreenID(
             selectedScreenID: model.selectedScreenID,
@@ -204,14 +206,7 @@ final class OverlayWindowController {
             return nil
         }
 
-        return screens.first(where: { displayID(for: $0) == targetID })
-    }
-
-    private func displayID(for screen: NSScreen) -> CGDirectDisplayID? {
-        guard let n = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
-            return nil
-        }
-        return CGDirectDisplayID(n.uint32Value)
+        return screens.first(where: { $0.directDisplayID == targetID })
     }
 }
 

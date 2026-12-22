@@ -38,6 +38,24 @@ final class PrompterModel: ObservableObject {
         case floating
     }
 
+    /// Unified 4-way prompter experience mode shown in the prompter capsule & menu bar.
+    enum PrompterExperienceMode: String, CaseIterable, Identifiable {
+        case scroll     // 匀速自动滚动
+        case voice      // 口播语音跟随
+        case cue        // 随讲提纲卡片
+        case mini       // 单行迷你跑马灯
+        var id: String { rawValue }
+    }
+
+    /// Magnetic camera-zone snap positions for Floating mode (ideal for Mac mini / external webcams).
+    enum FloatingSnapAnchor: String, CaseIterable, Identifiable {
+        case topCenter
+        case topLeft
+        case topRight
+        case free
+        var id: String { rawValue }
+    }
+
     enum VoiceEngine: String, CaseIterable {
         case auto          // 按稿件自动选（推荐）
         case appleZh       // 系统识别·中文
@@ -134,19 +152,27 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
     @Published var overlayHeight: Double = 150
     // Window form (F4): notch overlay vs. free-floating window. Mutually exclusive.
     @Published var displayMode: DisplayMode = .notch
-    @Published var adaptiveFontSize: Bool = true
-    @Published var floatingWidth: Double = 700
-    @Published var floatingHeight: Double = 320
-    // NaN means "not yet positioned" -> center on first show.
+    /// Tracks whether the user explicitly picked a display mode; if false, we auto-adapt to hardware (e.g. Mac mini -> floating).
+    @Published var userPickedDisplayMode: Bool = false
+    @Published var adaptiveFontSize: Bool = false
+    @Published var floatingWidth: Double = 680
+    @Published var floatingHeight: Double = 240
+    // NaN means "not yet positioned" -> top-center below menu bar on first show.
     @Published var floatingOriginX: Double = .nan
     @Published var floatingOriginY: Double = .nan
+    /// Adjustable translucency for Floating mode (0.45...1.0) so content behind remains slightly visible if desired.
+    @Published var floatingOpacity: Double = 0.90
+    @Published var floatingSnapAnchor: FloatingSnapAnchor = .topCenter
+    @Published private(set) var floatingSnapToken: UUID = UUID()
+    /// Remembers multi-line height while collapsed into single-line mini prompter.
+    var savedMultiLineFloatingHeight: Double = 240
     // F3 voice-follow recognition engine.
     @Published var voiceEngine: VoiceEngine = .auto
     // Notch height while voice-following (user-adjustable for read-ahead room).
     @Published var voiceFollowNotchHeight: Double = 280
-    // Deprecated user setting: keep as a fixed constant unless changed explicitly in code.
+    // Deprecated user setting for notch: keep notch pure black (1.0) for seamless blending.
     @Published var backgroundOpacity: Double = 1.0
-    @Published var scrollMode: ScrollMode = .infinite
+    @Published var scrollMode: ScrollMode = .stopAtEnd
     // F6 动效风格（持久化）。
     @Published var motionStyle: MotionStyle = .standard
     // F6 计时器形态与倒计时目标秒数（持久化）。
@@ -164,7 +190,18 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
     // 免提裸键总开关（持久化，默认关）。关闭时 App 绝不全局占用 空格/↑↓/1-9/←→ 等裸键，
     // 不影响在其它 App 打字；仅演示时按需开启，配合翻页笔/单手控制。⌥⌘ 组合键不受此影响。
     @Published var handsFreeKeysEnabled: Bool = false
-    /// 0 means "auto" (prefer built-in display)
+    /// Horizontal mirror flip for optical beam-splitter teleprompter glass rigs.
+    @Published var mirrorHorizontally: Bool = false
+    /// Constrains text column width (~420pt / ~14 chars per line) even in wide windows to eliminate left-right eye scanning.
+    @Published var constrainReadingWidth: Bool = false
+    /// Actual physical top camera notch height (`safeAreaInsets.top`) of the target notch screen.
+    @Published var activeNotchSafeTopInset: Double = 32
+    /// Live 0...1 reading progress across auto-scroll / mini prompter modes.
+    @Published var liveScrollProgress: Double = 0
+    /// Screen-share-safe inline session summary banner (replaces center-screen popup).
+    @Published var inlineSummarySession: RehearsalSession?
+    private var inlineSummaryDismissTask: Task<Void, Never>?
+    /// 0 means "auto" (prefer built-in display for notch, main display for floating)
     @Published var selectedScreenID: CGDirectDisplayID = 0
     // Fraction of the viewport height to fade at top and bottom.
     let edgeFadeFraction: Double = 0.20
@@ -220,6 +257,12 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
         static let gestureControlEnabled = "gestureControlEnabled"
         static let miniPrompterEnabled = "miniPrompterEnabled"
         static let handsFreeKeysEnabled = "handsFreeKeysEnabled"
+        static let userPickedDisplayMode = "userPickedDisplayMode"
+        static let floatingOpacity = "floatingOpacity"
+        static let floatingSnapAnchor = "floatingSnapAnchor"
+        static let savedMultiLineFloatingHeight = "savedMultiLineFloatingHeight"
+        static let mirrorHorizontally = "mirrorHorizontally"
+        static let constrainReadingWidth = "constrainReadingWidth"
     }
 
     private init() {
@@ -550,7 +593,7 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
 
     /// F6 字数口径：中文/日文/韩文等表意字符按「字」计，连续的拉丁/数字串按「词」计。
     /// 适合中英混排的提词稿，用于统计与「预计剩余」估算。
-    static func readingUnitCount(in text: String) -> Int {
+    nonisolated static func readingUnitCount(in text: String) -> Int {
         var count = 0
         var inLatinRun = false
         for scalar in text.unicodeScalars {
@@ -573,20 +616,84 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
         return count
     }
 
-    /// 当前提词稿的字数（按上面的中英口径）。
-    var scriptUnitCount: Int { Self.readingUnitCount(in: script) }
+    /// 当前提词稿的字数（按上面的中英口径，仅统计实际口播台词部分）。
+    var scriptUnitCount: Int {
+        let spoken = cueScript.spokenOnly
+        let target = spoken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? script : spoken
+        return Self.readingUnitCount(in: target)
+    }
+
+    /// 直观口播语速（字/分 或 词/分），将抽象的滚动像素速度映射为创作者熟悉的口播每分钟字数。
+    var currentEstimatedUnitsPerMinute: Int {
+        let spoken = cueScript.spokenOnly
+        let target = spoken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? script : spoken
+        var cjkCount = 0
+        var totalUnits = 0
+        for scalar in target.unicodeScalars {
+            let v = scalar.value
+            if (0x3040...0x30FF).contains(v) || (0x3400...0x4DBF).contains(v)
+                || (0x4E00...0x9FFF).contains(v) || (0xAC00...0xD7AF).contains(v) || (0xF900...0xFAFF).contains(v) {
+                cjkCount += 1
+            }
+        }
+        totalUnits = max(1, Self.readingUnitCount(in: target))
+        let isMostlyCJK = Double(cjkCount) / Double(totalUnits) >= 0.35
+        let baselineUPM = isMostlyCJK ? 220.0 : 165.0
+        let speedFactor = speedPointsPerSecond / Self.speedPresetNormal
+        return max(60, Int((baselineUPM * speedFactor).rounded()))
+    }
 
     var estimatedReadDuration: TimeInterval {
-        let trimmed = script.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return 0 }
+        let units = scriptUnitCount
+        guard units > 0 else { return 0 }
+        let upm = Double(max(60, currentEstimatedUnitsPerMinute))
+        return (Double(units) / upm) * 60.0
+    }
 
-        let words = max(1, trimmed.split(whereSeparator: \.isWhitespace).count)
-        // Approximation: 160 words/minute baseline adjusted by current speed.
-        let baselineWPM = 160.0
-        let speedFactor = speedPointsPerSecond / Self.speedPresetNormal
-        let adjustedWPM = max(60, baselineWPM * speedFactor)
-        let minutes = Double(words) / adjustedWPM
-        return minutes * 60
+    /// Set display mode from explicit user interaction and remember their preference.
+    func selectDisplayMode(_ mode: DisplayMode) {
+        userPickedDisplayMode = true
+        displayMode = mode
+    }
+
+    /// Snap the floating window to a camera-zone anchor on the target display.
+    func snapFloatingWindow(to anchor: FloatingSnapAnchor) {
+        floatingSnapAnchor = anchor
+        if anchor != .free {
+            floatingSnapToken = UUID()
+        }
+    }
+
+    /// Auto-select `.floating` on Mac mini / external non-notch monitors unless the user explicitly forced `.notch`.
+    func applyHardwareAdaptiveDisplayMode(screens: [ScreenDescriptor]) {
+        guard !screens.isEmpty else { return }
+        let anyNotchScreen = screens.contains(where: { $0.hasHardwareNotch })
+        if !userPickedDisplayMode {
+            displayMode = ScreenSelection.recommendedDisplayMode(
+                selectedScreenID: selectedScreenID,
+                screens: screens
+            )
+        } else if !anyNotchScreen && displayMode == .notch {
+            // Connected monitors have zero hardware notch (e.g. Mac mini + external display) -> ensure draggable Floating window!
+            displayMode = .floating
+        }
+    }
+
+    /// Present a screen-share-safe inline session summary inside the prompter bar.
+    func presentInlineSummary(_ session: RehearsalSession) {
+        inlineSummaryDismissTask?.cancel()
+        inlineSummarySession = session
+        inlineSummaryDismissTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 5_500_000_000)
+            guard !Task.isCancelled else { return }
+            self?.inlineSummarySession = nil
+        }
+    }
+
+    func dismissInlineSummary() {
+        inlineSummaryDismissTask?.cancel()
+        inlineSummaryDismissTask = nil
+        inlineSummarySession = nil
     }
 
     func formattedEstimatedReadDuration() -> String {
@@ -636,19 +743,26 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
            let savedMode = ScrollMode(rawValue: rawValue) {
             scrollMode = savedMode
         } else {
-            scrollMode = .infinite
+            scrollMode = .stopAtEnd
         }
         selectedScreenID = CGDirectDisplayID(defaults.object(forKey: DefaultsKey.selectedScreenID) as? UInt32 ?? 0)
 
+        userPickedDisplayMode = defaults.bool(forKey: DefaultsKey.userPickedDisplayMode)
         if let rawValue = defaults.string(forKey: DefaultsKey.displayMode),
            let savedMode = DisplayMode(rawValue: rawValue) {
             displayMode = savedMode
         }
-        adaptiveFontSize = defaults.object(forKey: DefaultsKey.adaptiveFontSize) as? Bool ?? true
+        adaptiveFontSize = defaults.object(forKey: DefaultsKey.adaptiveFontSize) as? Bool ?? false
         floatingWidth = clamp(defaults.object(forKey: DefaultsKey.floatingWidth) as? Double ?? floatingWidth, lower: 320, upper: 2200)
-        floatingHeight = clamp(defaults.object(forKey: DefaultsKey.floatingHeight) as? Double ?? floatingHeight, lower: 160, upper: 1400)
+        floatingHeight = clamp(defaults.object(forKey: DefaultsKey.floatingHeight) as? Double ?? floatingHeight, lower: 88, upper: 1400)
+        savedMultiLineFloatingHeight = clamp(defaults.object(forKey: DefaultsKey.savedMultiLineFloatingHeight) as? Double ?? max(200, floatingHeight), lower: 160, upper: 1400)
         floatingOriginX = defaults.object(forKey: DefaultsKey.floatingOriginX) as? Double ?? .nan
         floatingOriginY = defaults.object(forKey: DefaultsKey.floatingOriginY) as? Double ?? .nan
+        floatingOpacity = clamp(defaults.object(forKey: DefaultsKey.floatingOpacity) as? Double ?? floatingOpacity, lower: 0.45, upper: 1.0)
+        if let rawAnchor = defaults.string(forKey: DefaultsKey.floatingSnapAnchor),
+           let anchor = FloatingSnapAnchor(rawValue: rawAnchor) {
+            floatingSnapAnchor = anchor
+        }
         if let rawValue = defaults.string(forKey: DefaultsKey.voiceEngine),
            let v = VoiceEngine(rawValue: rawValue) {
             voiceEngine = v
@@ -676,6 +790,8 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
         gestureControlEnabled = defaults.object(forKey: DefaultsKey.gestureControlEnabled) as? Bool ?? gestureControlEnabled
         miniPrompterEnabled = defaults.object(forKey: DefaultsKey.miniPrompterEnabled) as? Bool ?? miniPrompterEnabled
         handsFreeKeysEnabled = defaults.object(forKey: DefaultsKey.handsFreeKeysEnabled) as? Bool ?? handsFreeKeysEnabled
+        mirrorHorizontally = defaults.object(forKey: DefaultsKey.mirrorHorizontally) as? Bool ?? false
+        constrainReadingWidth = defaults.object(forKey: DefaultsKey.constrainReadingWidth) as? Bool ?? false
     }
 
     func saveToDefaults() {
@@ -694,9 +810,13 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
         defaults.set(scrollMode.rawValue, forKey: DefaultsKey.scrollMode)
         defaults.set(selectedScreenID, forKey: DefaultsKey.selectedScreenID)
         defaults.set(displayMode.rawValue, forKey: DefaultsKey.displayMode)
+        defaults.set(userPickedDisplayMode, forKey: DefaultsKey.userPickedDisplayMode)
         defaults.set(adaptiveFontSize, forKey: DefaultsKey.adaptiveFontSize)
         defaults.set(floatingWidth, forKey: DefaultsKey.floatingWidth)
         defaults.set(floatingHeight, forKey: DefaultsKey.floatingHeight)
+        defaults.set(savedMultiLineFloatingHeight, forKey: DefaultsKey.savedMultiLineFloatingHeight)
+        defaults.set(floatingOpacity, forKey: DefaultsKey.floatingOpacity)
+        defaults.set(floatingSnapAnchor.rawValue, forKey: DefaultsKey.floatingSnapAnchor)
         if floatingOriginX.isFinite { defaults.set(floatingOriginX, forKey: DefaultsKey.floatingOriginX) }
         if floatingOriginY.isFinite { defaults.set(floatingOriginY, forKey: DefaultsKey.floatingOriginY) }
         defaults.set(voiceEngine.rawValue, forKey: DefaultsKey.voiceEngine)
@@ -717,6 +837,8 @@ Tip: Use the menu bar icon to start/pause or reset the scroll.
         defaults.set(gestureControlEnabled, forKey: DefaultsKey.gestureControlEnabled)
         defaults.set(miniPrompterEnabled, forKey: DefaultsKey.miniPrompterEnabled)
         defaults.set(handsFreeKeysEnabled, forKey: DefaultsKey.handsFreeKeysEnabled)
+        defaults.set(mirrorHorizontally, forKey: DefaultsKey.mirrorHorizontally)
+        defaults.set(constrainReadingWidth, forKey: DefaultsKey.constrainReadingWidth)
     }
 
     private func beginCountdown(seconds: Int) {

@@ -70,9 +70,8 @@ struct MiniPrompterView: View {
                             .foregroundStyle(.white.opacity(0.7))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        Text(current)
+                        Text(OralMarkup.styledAttributedString(for: current, baseFontSize: fontSize))
                             .font(.system(size: fontSize, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white)
                             .lineLimit(1)
                             .fixedSize()
                             .background(widthReader)
@@ -122,6 +121,9 @@ struct MiniPrompterView: View {
     private func restartSentence() {
         sentenceElapsed = 0
         lastTick = nil
+        if !sentences.isEmpty {
+            model.liveScrollProgress = Double(index) / Double(max(1, sentences.count))
+        }
     }
 
     private func advanceTick(at date: Date) {
@@ -142,8 +144,12 @@ struct MiniPrompterView: View {
                     restartSentence()
                 } else {
                     model.markReachedEndInStopMode()
+                    model.liveScrollProgress = 1.0
                 }
             }
+        } else if !sentences.isEmpty {
+            let within = min(1.0, sentenceElapsed / max(0.1, dwell))
+            model.liveScrollProgress = min(1.0, (Double(index) + within) / Double(sentences.count))
         }
     }
 }

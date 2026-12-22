@@ -60,3 +60,4 @@ Tech-spec-*.md
 
 ## Private deployed backend (maintained outside the public source distribution)
 /worker/
+.wrangler/

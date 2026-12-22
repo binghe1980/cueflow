@@ -1,7 +1,26 @@
 # Changelog
 
-All notable changes to CueFlow (随读) are documented here.
+All notable changes to Cueflow are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
+
+## v1.3.0 — 2026-12-22
+
+All-Mac floating window overhaul, faster & smarter voice-follow with oral markup, unified Cueflow Workspace, webcam eye-line calibration, and Cloudflare auto-updates.
+
+### Added
+
+- **Hardware-Adaptive Dual Form Factors** — automatically detects notched MacBooks vs. non-notch displays (Mac mini, Mac Studio, iMac, external monitors), defaulting to a free-dragging camera-zone Floating Window on non-notch screens with magnetic top-edge snapping (Top Center / Left / Right) on release and 4 backdrop opacity presets (`100% / 88% / 72% / 55%`).
+- **Oral Script Markup (`**emphasis**` & `【stage cues】`)** — highlights `**key words**` in warm amber-gold and renders `【pause / smile / slide】` stage reminders in soft cyan while automatically skipping stage cues during speech alignment.
+- **Click-Any-Line Voice Seek** — click any sentence directly inside the prompter window to seek the voice-follow cursor immediately during retakes.
+- **Eye-Contact Optics & Studio Rig Support** — added narrow anti-eye-scan reading column presets (`440pt / 640pt / 840pt`), a live local **Webcam Eye-Line Calibration** preview (never recorded, screen-share-safe), and **Horizontal Mirror Flip** for optical beam-splitter teleprompter glass.
+- **Unified Cueflow Workspace & Spoken Editor** — consolidated Scripts, AI Script Studio, Rehearsal Stats (with `Swift Charts` recent pace trend), and Preferences into one native toolbar window; added **Smart Breath-Line Breaking** (`智能口播断句`), WYSIWYG prompter-width wrapping, script search/pin/duplicate, and Launch at Login.
+- **Control-Center Menu Bar Popover & Welcome Guide** — left-click card popover for instant mode/display/script control (right-click preserves classic menu), live listening status icon, and a 3-step onboarding guide.
+- **Cloudflare Auto-Update Pipeline** — migrated Sparkle Ed25519 update feed to Cloudflare Pages (`https://cueflow.flowlab.im/updates/appcast.xml`) and installer hosting to Cloudflare R2, with quiet post-launch update checks, persistent update banners, and manual Check for Updates entry points.
+
+### Improved
+
+- **Voice-Follow Responsiveness & Accuracy** — fixed global-ambiguous short-circuit freezes on repeated phrases, added spoken percentage/ordinal/4-digit-year/unit tokenization and fuzzy phonetic matching, tuned rolling WhisperKit windowing (`5.5s` window / `220ms` step) with warm cached instances, and added a `180ms` acoustic VAD breath brake.
+- **Brand & Privacy Prompts** — unified product branding to **Cueflow** across app bundles, menus, and docs, and streamlined localized macOS TCC permission descriptions.
 
 ## v1.2.1 — 2026-09-10
 

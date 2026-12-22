@@ -67,6 +67,8 @@ final class SessionSummaryWindowController: NSWindowController {
         window.level = NSWindow.Level(Int(NSWindow.Level.screenSaver.rawValue) + 1)
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        // Critical: never leak rehearsal summary onto screen recordings or Zoom/Meeting shares!
+        window.sharingType = .none
         super.init(window: window)
     }
 

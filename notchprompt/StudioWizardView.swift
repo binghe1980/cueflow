@@ -285,29 +285,30 @@ struct StudioWizardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 if let t = template {
-                    // Duration / tone / output language / effort (common controls).
-                    HStack(spacing: 18) {
+                    // Responsive 2-column card grid for common generation parameters (never clips in EN or narrow widths).
+                    LazyVGrid(columns: [GridItem(.flexible(minimum: 260), spacing: 16),
+                                        GridItem(.flexible(minimum: 260), spacing: 16)],
+                              alignment: .leading,
+                              spacing: 12) {
                         if !t.durationPresets.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 5) {
                                 Text(lm.l(.stuDuration)).font(.caption).foregroundStyle(.secondary)
                                 Picker("", selection: $durationSec) {
                                     ForEach(t.durationPresets, id: \.self) { Text(durationLabel($0)).tag($0) }
                                 }
                                 .pickerStyle(.segmented)
                                 .labelsHidden()
-                                .fixedSize()
                             }
                         }
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 5) {
                             Text(lm.l(.stuTone)).font(.caption).foregroundStyle(.secondary)
                             Picker("", selection: $tone) {
                                 ForEach(StudioTone.allCases) { Text(toneLabel($0)).tag($0) }
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
-                            .fixedSize()
                         }
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 5) {
                             Text(lm.l(.stuGenLanguage)).font(.caption).foregroundStyle(.secondary)
                             Picker("", selection: $genLocale) {
                                 Text("中文").tag("zh")
@@ -315,9 +316,8 @@ struct StudioWizardView: View {
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
-                            .fixedSize()
                         }
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 5) {
                             Text(lm.l(.stuEffort)).font(.caption).foregroundStyle(.secondary)
                             Picker("", selection: $effort) {
                                 Text(lm.l(.stuEffortDeep)).tag("deep")
@@ -325,10 +325,10 @@ struct StudioWizardView: View {
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
-                            .fixedSize()
                         }
-                        Spacer()
                     }
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.secondary.opacity(0.06)))
 
                     Divider()
 

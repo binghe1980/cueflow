@@ -67,6 +67,11 @@ final class StatsStore: ObservableObject {
         persist()
     }
 
+    func delete(id: UUID) {
+        sessions.removeAll { $0.id == id }
+        persist()
+    }
+
     // MARK: Aggregates
 
     var latest: RehearsalSession? { sessions.first }

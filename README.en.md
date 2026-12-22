@@ -1,111 +1,133 @@
 <div align="center">
 
-<img src="assets/icon.png?v=20260622" alt="CueFlow" width="120" />
+<img src="assets/icon.png?v=20260622" alt="Cueflow" width="120" />
 
-# CueFlow · 随读
+# Cueflow
 
-**A Mac teleprompter that hugs the notch — and *listens* as you read, scrolling to follow you**
+**Keep your eyes on the lens while words follow your voice — a native macOS teleprompter for both MacBook notches and every desktop Mac**
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.2.1-3b82f6.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.3.0-3b82f6.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/macOS-14%2B-111827.svg?logo=apple&logoColor=white)](#requirements)
 [![Chip](https://img.shields.io/badge/Apple%20Silicon-supported-f59e0b.svg)](#requirements)
 [![Website](https://img.shields.io/badge/Website-cueflow.flowlab.im-16a34a.svg)](https://cueflow.flowlab.im/)
 
-**Official site · [cueflow.flowlab.im](https://cueflow.flowlab.im/)** &nbsp;|&nbsp; [简体中文](README.md) &nbsp;·&nbsp; **English**
+### 🌐 Language / 语言切换: **[🇨🇳 切换到简体中文说明 →](README.md)** &nbsp;|&nbsp; **🇺🇸 English (Current)**
+
+**Official Site · [cueflow.flowlab.im](https://cueflow.flowlab.im/)** &nbsp;·&nbsp; **[Direct Download v1.3.0 (.dmg)](https://pub-46301f4a38a7459bae527076e814f1c0.r2.dev/releases/Cueflow-v1.3.0-macos.dmg)** &nbsp;·&nbsp; **[GitHub Releases](https://github.com/binghe1980/cueflow/releases)**
 
 </div>
 
 ---
 
-> CueFlow (Chinese name **随读**, "read-along") is a menu-bar macOS teleprompter. It places the prompt right next to your camera/notch so you can **look at the lens** while reading — and it can use on-device speech recognition to **scroll exactly to where you are reading**, instead of guessing a constant speed.
+> **Cueflow** is a native menu-bar teleprompter built for every Mac. On notched MacBooks, it melts seamlessly into the hardware notch; on **Mac mini, Mac Studio, iMac, and external monitors**, it automatically switches to a free-dragging floating window that magnetically snaps beneath your top webcam. Powered by on-device speech recognition, Cueflow **listens to your voice and scrolls to match your exact pace**—while staying invisible to viewers during screen recordings and video calls.
 
-## Features
+## Highlights (New in v1.3)
 
-### Prompting & reading
+### 1. Dual Native Form Factors: Seamless Notch × All-Mac Floating Window
 
-- **Notch-adjacent prompting** — the overlay sits near the camera, so your eyes barely leave the lens.
-- **Three reading modes**
-  - **Auto-scroll** — constant speed with adjustable speed / font size / width / height / countdown.
-  - **Voice-follow** — on-device speech recognition scrolls to where you are reading; supports Chinese, English, and mixed zh+en.
-  - **Cue mode (outline cards)** — for speaking off-script: attach data, examples, quotes, and reminders to each outline point and hop between them with hotkeys.
-- **Mini prompter in the notch** (v1.1) — collapse the notch to a single line that shows the **current sentence**, auto-advancing by speed, with long sentences panning horizontally. A quick glance is enough — far less "reading off a prompter".
-- **AI Script Studio** (v1.2) — six scenario templates: short video, livestream opening, product pitch, course/knowledge, podcast opening, and interview intro. Pick a scenario, fill a few key fields, and a cloud LLM stream-generates a prompter-ready structured script following each craft's playbook (3-second hooks, FAB selling points, STAR stories…). Import TXT / Word / PDF documents as material. The API key and prompts live only on the cloud gateway — nothing sensitive ships in the app; your content is used to generate and never stored.
+- **Hardware-Adaptive Display Detection**: Automatically chooses the optimal mode for your active screen on first launch—Seamless Notch overlay on notched MacBooks, or Floating Window mode on Mac mini, Mac Studio, iMac, and external monitors—with instant one-click switching anytime.
+- **Seamless Notch Integration**: Pure black geometry extends organically from the MacBook camera housing so your gaze stays locked on the lens; top controls auto-hide once prompting begins and your cursor moves away.
+- **Smooth Free-Dragging Floating Window**: Deterministic 1:1 dragging and four-edge resizing anywhere on screen, magnetic top camera-zone snapping (Top Center / Left / Right) on release, and **four backdrop opacity presets (100% / 88% / 72% / 55%)**.
 
-### Control & efficiency
+### 2. Four Effortless Reading Modes
 
-- **Trackpad gestures** (v1.1) — hover the overlay and use two fingers: in normal mode swipe sideways to change speed, vertically to scroll; in cue mode swipe sideways to change outline point, vertically to browse materials.
-- **Timer & rehearsal stats** (v1.1) — a built-in timer (count up / count down / estimated remaining) plus a menu-bar "Rehearsal Stats" view that records each session's duration, word count, average pace, and completion — all stored locally, never uploaded.
-- **Global hotkeys** — start/pause, change speed, and jump without switching windows.
+- **Voice-Follow (Upgraded in v1.3)** — Real-time on-device speech alignment supporting Chinese, English, and bundled offline **WhisperKit mixed Chinese-English**:
+  - **Spoken Script Markup**: Wrap key phrases in `**emphasis**` for warm amber-gold highlights, and add stage directions in `【Pause 2s】` or `【Smile at lens】` (styled in soft cyan and automatically skipped by speech alignment so tracking never stalls).
+  - **Natural Speech Tolerance & Breath Brake**: Smart expansion for percentages (`95%`), ordinals, four-digit years, and spoken units; fuzzy phonetic tolerance for fast conversational speech; and a 180ms acoustic breath brake that stops cleanly the moment you pause.
+  - **Click Any Line to Seek**: Doing an NG retake? Simply click any sentence directly inside the prompter window to jump the voice-follow cursor there and keep reading immediately.
+- **Notch Mini Single-Line Prompter** — Collapse the prompter into a single enlarged active sentence that advances smoothly (with gentle horizontal panning for long lines), eliminating visible reading cues.
+- **Cue Mode (Structured Outline Cards)** — Built for off-script talks and livestreams: attach must-say metrics, optional stories, quotes, and stage reminders to each outline card, and hop between cards with hotkeys or two-finger trackpad swipes.
+- **Auto-Scroll** — Silky constant-speed scrolling tuned in intuitive words-per-minute (WPM), with live adjustments for font size, width, height, and countdown.
 
-### Interface & privacy
+### 3. Eye-Contact Optics & Screen-Share Ghost Mode
 
-- **Visual settings center** (v1.1) — a categorized sidebar with grouped cards, a live appearance preview, and selectable motion styles.
-- **Screen-share privacy** — hide the prompter from your audience while recording or sharing your screen (best-effort, app-dependent).
-- **Draggable floating window** — place and size the prompt wherever you like.
-- **Bilingual UI (中/EN)**, lives quietly in the menu bar.
+- **Anti-Eye-Scan Narrow Column (`440pt / 640pt / 840pt`)**: Centers text within an optimal narrow field of view directly under the webcam even in wider windows, preventing horizontal eye-scanning tells on camera.
+- **Live Webcam Eye-Line Calibration**: Test-read a few lines against a live mirrored local camera feed before hitting record to dial in natural eye contact (100% local live preview, never recorded or saved, and protected from screen capture).
+- **Horizontal Mirror Flip**: One-click horizontal mirroring for physical optical beam-splitter teleprompter glass and studio camera rigs.
+- **Screen-Share Ghost Mode (`⌥⌘H`)**: Hides the prompter window from viewers while sharing your screen or recording in Zoom, Google Meet, Microsoft Teams, OBS, and more (best-effort, capture-method dependent).
 
-## Screenshots
+### 4. Unified Cueflow Workspace & AI Script Studio
 
-> Screenshots coming soon — try it out and share your setup in an Issue.
+- **Unified Workspace Window**: Brings **Scripts, AI Studio, Rehearsal Stats, and Preferences** together inside one clean native macOS window with a unified toolbar.
+- **Spoken-First Script Editor**:
+  - **Smart Breath-Line Breaking**: Split dense written paragraphs into natural breath-length spoken lines in one click (with full `⌘Z` undo).
+  - **Match Prompter Width Preview**: Edit with the exact line wrapping of your active prompter window, insert emphasis and stage-cue pills in one click, and organize scripts with instant search, pinning, duplication, and auto-save.
+- **AI Script Studio**: Six scenario playbooks—Short Video, Livestream Opening, Product Pitch, Course / Talk, Podcast Intro, and Interview Intro—with `TXT / Markdown / Word / PDF` document import to stream-generate structured, prompter-ready spoken drafts. API keys and system prompts stay strictly on the cloud gateway; zero secrets ship in the client, and inputs are never stored.
+- **Silent Timer & Pace Trend Analytics**: Built-in count-up, countdown, and ETA timer using silent visual and haptic alerts that never bleed into your microphone, paired with local **Rehearsal Stats & recent pace trend charts**.
 
-<!-- Drop 1–2 real screenshots or a demo GIF here, e.g.:
-![CueFlow overlay](assets/screenshot-main.png)
-![Voice-follow demo](assets/voice-follow.gif)
--->
+### 5. Control-Center Menu Bar Popover, Gestures & Cloudflare Auto-Updates
+
+- **Control-Center Menu Bar Popover**: Left-click the menu-bar icon for a compact quick-control popover (display/form picker, script switcher, instant Start/Stop, update banner & check button); right-click for the classic native menu. The menu-bar icon dynamically lights up while voice listening is active.
+- **Two-Finger Trackpad Gestures**: Hover the prompter to swipe horizontally for speed (or next card in Cue Mode) and vertically to scrub text (or browse card notes).
+- **Cloudflare In-App Auto-Updates**: Powered by Sparkle 2 with Ed25519 signature verification via Cloudflare. Cueflow quietly checks for updates after launch, surfaces a non-intrusive **"Update Available"** banner in the menu-bar popover and workspace toolbar, and lets you manually check anytime via **"Check for Updates"**.
+
+---
 
 ## Requirements
 
 - **macOS 14.0 (Sonoma) or later**
-- The published installer targets **Apple Silicon**; it does not include an Intel binary.
-- **Voice-follow**:
-  - "Chinese / English" mode uses the built-in macOS speech recognizer (subject to recognition availability on your system);
-  - "Mixed zh+en (WhisperKit)" runs fully on-device and is **recommended on Apple Silicon** for best speed and accuracy.
+- Published installer targets **Apple Silicon (M1 / M2 / M3 / M4)** across MacBook Pro / Air, Mac mini, Mac Studio, and iMac.
+- **Voice-follow engines**:
+  - **Mixed zh+en (WhisperKit)**: Offline speech model is bundled inside the installer—**runs 100% offline on-device**;
+  - **Chinese / English**: Uses macOS native speech recognition.
 
 ## Download & Install
 
-1. Open the [Releases page](https://github.com/binghe1980/cueflow/releases) and download the latest `CueFlow-v1.2.1-macos.dmg`.
-2. Open the DMG and drag **CueFlow** into your **Applications** folder.
-3. Launch CueFlow from Launchpad/Applications — its icon appears in the menu bar.
+- **Option 1 — Official Website (Cloudflare CDN Direct Download)**: Visit **[cueflow.flowlab.im](https://cueflow.flowlab.im/)** or download [`Cueflow-v1.3.0-macos.dmg`](https://pub-46301f4a38a7459bae527076e814f1c0.r2.dev/releases/Cueflow-v1.3.0-macos.dmg) directly.
+- **Option 2 — GitHub Releases**: Open [GitHub Releases](https://github.com/binghe1980/cueflow/releases/latest) to download `Cueflow-v1.3.0-macos.dmg` and `SHA256SUMS-v1.3.0.txt`.
+- **In-App Upgrade**: Existing users can click **"Check for Updates…"** from the menu-bar popover or Preferences to upgrade in place.
 
-> The download is ~135 MB because the offline speech model is bundled, so the **WhisperKit local mixed-language mode works offline**. Apple recognition may require a network connection depending on system availability.
+Installation:
+1. Open `Cueflow-v1.3.0-macos.dmg` and drag **Cueflow** into **Applications**.
+2. Launch **Cueflow** from Applications / Launchpad—its icon appears in the menu bar with a 3-step quick-start guide on first run.
+
+> The DMG is ~136 MB because the offline Whisper speech model is bundled out of the box.
 >
-> Released builds support **in-app auto-update**: when a new version is available, CueFlow offers to upgrade in one click.
+> **Apple Signed & Notarized**: Cueflow is signed with an **Apple Developer ID** and **notarized by Apple**, so it launches cleanly with a normal double-click—no Gatekeeper warnings.
 
-### First launch
+### Verify Download Integrity (Optional)
 
-CueFlow is **signed with an Apple Developer ID** and **notarized by Apple**, so it **opens with a normal double-click** — no "unidentified developer" or "damaged" prompts.
+Compare the SHA-256 hash against `SHA256SUMS-v1.3.0.txt` on the Release page:
 
-> Want to confirm the download is intact? Compare the SHA-256 listed on each Release page.
+```bash
+shasum -a 256 ~/Downloads/Cueflow-v1.3.0-macos.dmg
+```
+
+---
 
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| `⌥⌘P` | Start / Pause scrolling |
-| `⌥⌘R` | Reset to top |
-| `⌥⌘J` | Jump back 5 seconds |
+| `⌥⌘P` | Start / Pause prompting |
+| `⌥⌘R` | Reset to the beginning |
+| `⌥⌘J` | Rewind 5 seconds |
 | `⌥⌘O` | Show / Hide the prompter window |
-| `⌥⌘H` | Toggle screen-share privacy mode |
-| `⌥⌘=` / `⌥⌘-` | Speed up / down |
-| `⌥⌘G` | Enter / Exit cue mode |
-| `⌥⌘.` / `⌥⌘,` | Cue mode: next / previous outline point |
-| `⌥⌘L` | Cue mode: outline overview / return |
+| `⌥⌘H` | Toggle screen-share Ghost Mode |
+| `⌥⌘=` / `⌥⌘-` | Increase / Decrease scroll speed |
+| `⌥⌘G` | Enter / Exit Cue Card mode |
+| `⌥⌘.` / `⌥⌘,` | Cue Mode: Next / Previous outline card |
+| `⌥⌘L` | Cue Mode: Outline overview / Return to card |
 | `⌥⌘]` / `⌥⌘[` | Switch to next / previous script |
 
-> The `⌥⌘` chords above always work and never interfere with typing in other apps.
+> The `⌥⌘` shortcuts above work globally without interfering with typing in any app.
 >
-> Bare-key controls (Space, arrows, number keys `1–9` for pause / speed / jumping) are part of the presenting-oriented **hands-free keys**, which are **off by default**. Enable them in **Settings → Shortcuts** when needed. Once on, those keys are captured globally, so use them only while recording / presenting.
+> Bare-key presenter controls (Space, arrow keys, `1–9` for Bluetooth clickers and hands-free takes) are off by default and can be toggled on under **Workspace → Preferences → Shortcuts → Hands-Free Keys**.
+
+---
 
 ## Privacy
 
-CueFlow keeps your reading on your own machine as much as possible:
+Cueflow is engineered to be local-first and zero-telemetry:
 
-- **WhisperKit mixed zh+en mode is 100% on-device offline** — audio never leaves your Mac.
-- **Chinese / English mode** prefers the **on-device** macOS recognizer; if your Mac lacks on-device recognition for the selected language, macOS may **fall back to Apple's speech servers** (the UI shows "cloud" in that case), governed by **Apple's speech & privacy policy**.
-- **Rehearsal stats** and other usage data are stored locally and never uploaded.
-- **CueFlow itself never uploads, stores, or forwards your audio, and contains no third-party analytics, tracking, or ad SDKs.**
-- The app's network entitlement is used only to download the speech model from Hugging Face on demand when no bundled model is present (release builds already include the model, so this normally isn't needed), to check for software updates, and to generate or refine scripts when you use AI Script Studio.
+- **100% Offline WhisperKit Mode**: Audio is processed strictly in local memory and never leaves your Mac.
+- **Native macOS Chinese / English Mode**: Prioritizes on-device macOS speech recognition; if your system lacks on-device support for a selected language, macOS may fall back to Apple's speech service (explicitly badged as "Cloud" in the UI) under Apple's privacy policy.
+- **Webcam Eye-Line Calibration**: Displays a live local preview only while the calibration sheet is open and immediately releases the camera on close—never recorded or stored.
+- **Local Scripts & Rehearsal Stats**: Stored exclusively on your Mac with no accounts, no analytics, no tracking, and no ad SDKs.
+- **Transparent Network Scope**: Network access is used solely to check for Cloudflare software updates, generate/polish scripts when you actively invoke AI Script Studio, or fetch an open-source speech model on demand if none is bundled.
+
+---
 
 ## Build from Source
 
@@ -113,47 +135,42 @@ CueFlow keeps your reading on your own machine as much as possible:
 git clone https://github.com/binghe1980/cueflow.git
 cd cueflow
 
-# Fetch the offline speech model (~144MB, not stored in Git)
+# Fetch the bundled offline speech model (~144 MB, excluded from Git)
 ./scripts/fetch_whisper_model.sh base
 
 # Open in Xcode
 open notchprompt.xcodeproj
 ```
 
-Build a local DMG from the command line (ad-hoc signed, for your own testing):
+Build a local ad-hoc signed DMG for testing:
 
 ```bash
-./scripts/build_release_zip.sh v1.2.1
-# Output: dist/CueFlow-v1.2.1-macos.dmg
+./scripts/build_release_zip.sh v1.3.0
+# Output: dist/Cueflow-v1.3.0-macos.dmg
 ```
 
-The official release is built with Developer ID signing + Apple notarization (requires a certificate and notary credentials):
+Build an official Developer ID signed, Apple-notarized release and publish updates to Cloudflare (requires Developer ID certificate, notarytool profile, and Keychain Sparkle Ed25519 key):
 
 ```bash
-./scripts/sign_notarize_release.sh v1.2.1
+./scripts/sign_notarize_release.sh v1.3.0
+# Or run the end-to-end notarization + Cloudflare R2 & Pages appcast pipeline:
+./scripts/release_cloudflare.sh 1.3.0 6 --publish
 ```
 
-## Verify the file (optional)
-
-After downloading, check the SHA-256 to confirm the file is intact and untampered:
-
-```bash
-shasum -a 256 ~/Downloads/CueFlow-v1.2.1-macos.dmg
-```
-
-> Each Release lists the official SHA-256 — if it matches, you're good to install.
+---
 
 ## Credits & License
 
-CueFlow is built on top of these open-source projects — thank you:
+Cueflow builds on top of great open-source software—thank you:
 
-- **[NotchPrompt](https://github.com/saif0200/notchprompt)** by Saif — the base project, MIT.
-- **[WhisperKit](https://github.com/argmaxinc/WhisperKit)** by Argmax — on-device speech recognition, MIT.
+- **[NotchPrompt](https://github.com/saif0200/notchprompt)** by Saif — the original base project, MIT.
+- **[Sparkle](https://github.com/sparkle-project/Sparkle)** — secure native software updates for macOS, MIT.
+- **[WhisperKit](https://github.com/argmaxinc/WhisperKit)** by Argmax — on-device speech recognition on Apple Silicon, MIT.
 - **[swift-transformers](https://github.com/huggingface/swift-transformers)** by Hugging Face — Apache-2.0.
 - **[swift-argument-parser](https://github.com/apple/swift-argument-parser)** by Apple — Apache-2.0.
-- **[Whisper](https://github.com/openai/whisper)** by OpenAI — the bundled offline model, MIT.
+- **[Whisper](https://github.com/openai/whisper)** by OpenAI — bundled offline speech recognition model, MIT.
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full third-party license list.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete third-party license notices.
 
 Original work is licensed under [MITNC-1.0](./LICENSE), which permits use, modification, distribution and commercial use subject to its terms. Third-party materials retain their own licenses.
 
@@ -161,10 +178,10 @@ Anthropic, PBC, its affiliates and those acting on their behalf receive no right
 
 ---
 
+## Public Source Scope
+
+This repository distributes the native macOS Cueflow client source code. The hosted AI Script Studio gateway, server prompts, and operational configurations are maintained separately outside the public repository; official release builds connect to the hosted service out of the box.
+
 <div align="center">
-<sub>CueFlow · 随读 — v1.2.1 · Built for creators</sub>
+<sub>Cueflow — Built for calm, natural on-camera delivery · <a href="README.md">阅读简体中文说明</a></sub>
 </div>
-
-## Public source scope
-
-This repository distributes the macOS client. The hosted AI backend, server prompts and operational configuration are maintained separately. Released apps continue to use the same service.

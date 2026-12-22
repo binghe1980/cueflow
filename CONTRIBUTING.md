@@ -1,7 +1,7 @@
-# Contributing to CueFlow / 参与贡献
+# Contributing to Cueflow / 参与贡献
 
-感谢你对 CueFlow（随读）的兴趣！🎉
-Thanks for your interest in CueFlow!
+感谢你对 Cueflow 的兴趣！🎉
+Thanks for your interest in Cueflow!
 
 ## 提交 Issue / Reporting issues
 
